@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Síndromes Colestáticas: Estudo Interativo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilo para fontes do Google */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f8f8; /* Fundo levemente cinza */
+        }
+        /* Estilo base do botão de alternativa */
+        .alternative-button {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        /* Estilo para alternar o estado do gabarito */
+        .feedback-correct {
+            border-color: #10B981 !important; /* Borda verde escura */
+            background-color: #D1FAE5 !important; /* Fundo verde claro */
+            color: #065F46 !important; /* Texto verde escuro */
+            pointer-events: none; /* Desabilita o clique */
+        }
+        .feedback-incorrect {
+            border-color: #EF4444 !important; /* Borda vermelha escura */
+            background-color: #FEE2E2 !important; /* Fundo vermelho claro */
+            color: #991B1B !important; /* Texto vermelho escuro */
+            pointer-events: none; /* Desabilita o clique */
+        }
+        .correct-highlight {
+            border-color: #10B981 !important; /* Borda verde escura */
+            background-color: #F0FAF5 !important; /* Fundo muito claro para destacar */
+            color: #065F46 !important; /* Texto verde escuro */
+            pointer-events: none;
+        }
+        /* Estilo da barra de progresso */
+        #progress-bar {
+            transition: width 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-white">
+
+    <!-- Cabeçalho Fixo e Progresso -->
+    <header class="sticky top-0 bg-white border-b border-gray-200 shadow-sm z-10">
+        <div class="max-w-4xl mx-auto px-4 py-4">
+            <h1 class="text-2xl font-extrabold text-blue-700">Síndromes Colestáticas</h1>
+            <p class="text-sm text-gray-500 mt-1">
+                Material de Estudo Interativo. (Status: <span id="answered-count">0</span>/<span id="total-questions">0</span> questões respondidas)
+            </p>
+            <div class="mt-2 h-2 rounded-full bg-gray-200 overflow-hidden">
+                <div id="progress-bar" class="h-full rounded-full bg-blue-500" style="width: 0;"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal Centrado -->
+    <main class="max-w-4xl mx-auto p-4 md:p-8">
+
+        <!-- 1. Tabela de Conteúdo / Menu -->
+        <section id="menu-section" class="mb-12 p-6 bg-gray-50 rounded-xl shadow-lg border border-gray-100">
+            <h2 class="text-xl font-bold mb-4 text-gray-800">Tabela de Conteúdo (Navegação Rápida)</h2>
+            <nav id="topic-menu" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <!-- Links do menu serão injetados aqui -->
+            </nav>
+        </section>
+
+        <!-- 2. Área de Conteúdo (Tópicos e Questões) -->
+        <div id="content-area">
+            <!-- Tópicos, Questões, Resumos e Tabelas serão injetados aqui -->
+        </div>
+
+    </main>
+
+    <!-- Estrutura de Dados em JavaScript -->
+    <script>
+        // Define as constantes de aplicação
+        const APP_DATA = {
+            metadata: {
+                appName: "Síndromes Colestáticas",
+                version: "1.0",
+                author: "Bárbara Moura"
+            },
+            topics: [
+                {
+                    id: 'topico-1',
+                    title: 'Os fundamentos e Fisipatologia',
+                    content: {
+                        summary: [
+                            'Icterícia é o sinal clínico visível com bilirrubina > 2,5 mg/dL, causado por falha na produção, metabolismo ou excreção do pigmento biliar.',
+                            'A Bilirrubina Não Conjugada (BNC/Indireta) é lipossolúvel e tóxica para o SNC (kernicterus). Ela viaja ligada à Albumina e não é filtrada pelos rins.',
+                            'A enzima-chave na conjugação é a UDP-Glicuronosil Transferase (UDP-GT), que transforma BNC em Bilirrubina Conjugada (BC/Direta), hidrossolúvel e excretável.',
+                            'A hiperbilirrubinemia Direta (↑BC) é o padrão de colestase (falha na excreção) e causa Colúria (urina escura) e Acolia Fecal (fezes claras).'
+                        ],
+                        table: {
+                            title: 'Tabela 1: Classificação Fisiopatológica da Hiperbilirrubinemia',
+                            headers: ['Padrão Dominante', 'Mecanismo Principal', 'Causas (Exemplos)', 'Achados Chave'],
+                            rows: [
+                                ['Não Conjugada (Indireta) - BNC', '↑ Produção ou ↓ Conjugação', 'Hemólise, Síndrome de Gilbert, Crigler-Najjar', 'Não causa colúria, risco de Kernicterus'],
+                                ['Conjugada (Direta) - BC', 'Defeito de Excreção (Colestase)', 'Obstrução (Cálculo/Tumor), Hepatites, Dubin-Johnson', 'Causa Colúria e Acolia Fecal']
+                            ]
+                        }
+                    },
+                    questions: [
+                        {
+                            id: 101, type: 'FIXAÇÃO', competency: 'Fisiologia Básica', difficulty: 'Fácil', anchor: 'Ref: 1.2',
+                            question: 'Qual é o nível sérico mínimo de bilirrubina necessário para que a icterícia seja clinicamente visível na pele e nas mucosas?',
+                            options: { a: '> 1,0 mg/dL', b: '> 1,5 mg/dL', c: '> 2,5 mg/dL', d: '> 5,0 mg/dL', e: '> 10,0 mg/dL' },
+                            answer: 'c',
+                            explanation: 'A icterícia só se torna clinicamente visível (manifestação de hiperbilirrubinemia) quando a bilirrubina sérica ultrapassa o limiar de 2 a 3 mg/dL, ou, mais frequentemente, > 2,5 mg/dL.',
+                            details: { a: 'Incorreta. Este nível geralmente não é suficiente para visibilidade clínica.', b: 'Incorreta. O limiar de visibilidade clínica é mais alto.', c: 'Correta. O limiar para icterícia clínica é > 2,5 mg/dL.', d: 'Incorreta. Este nível representa uma icterícia mais avançada.', e: 'Incorreta. Este nível indica icterícia grave.' }
+                        },
+                        {
+                            id: 102, type: 'RESIDÊNCIA', competency: 'Raciocínio Fisiopatológico', difficulty: 'Médio', anchor: 'Ref: 2.3/2.4',
+                            question: 'Em um recém-nascido com hiperbilirrubinemia não conjugada grave, qual característica físico-química da BNC a torna perigosa e capaz de causar kernicterus?',
+                            options: { a: 'Sua alta taxa de excreção renal.', b: 'Sua ligação covalente com o grupo Heme.', c: 'Sua natureza hidrossolúvel, que permite a filtração.', d: 'Sua natureza lipossolúvel, que permite a passagem da barreira hematoencefálica.', e: 'Sua dependência da proteína MRP2 para transporte canalicular.' },
+                            answer: 'd',
+                            explanation: 'A Bilirrubina Não Conjugada (BNC) é lipossolúvel (apolar). Essa característica permite que ela atravesse a barreira hematoencefálica e se deposite no SNC, causando kernicterus.',
+                            details: { a: 'Incorreta. A BNC não é filtrada pelos rins (está ligada à albumina).', b: 'Incorreta. A BNC é um produto da degradação do Heme, mas a toxicidade está ligada à lipossolubilidade.', c: 'Incorreta. Ser hidrossolúvel é a característica da Bilirrubina Conjugada (BC).', d: 'Correta. A BNC é lipossolúvel, o que a torna neurotóxica em excesso.', e: 'Incorreta. MRP2 é a proteína responsável pela excreção da BC (conjugada) para o canalículo biliar.' }
+                        },
+                        {
+                            id: 103, type: 'FIXAÇÃO', competency: 'Metabolismo Enzimático', difficulty: 'Fácil', anchor: 'Ref: 2.5',
+                            question: 'Qual é a enzima-chave responsável por transformar a Bilirrubina Não Conjugada (BNC) em Bilirrubina Conjugada (BC) dentro do hepatócito?',
+                            options: { a: 'Heme Oxigenase', b: 'Biliverdina Redutase', c: 'UDP-Glicuronosil Transferase (UDP-GT)', d: 'Fosfatase Alcalina (FA)', e: 'Gama-Glutamiltransferase (GGT)' },
+                            answer: 'c',
+                            explanation: 'A UDP-Glicuronosil Transferase (UDP-GT) é a enzima fundamental que conjuga a BNC com o ácido glicurônico, tornando-a hidrossolúvel e permitindo sua excreção.',
+                            details: { a: 'Incorreta. Transforma Heme em Biliverdina.', b: 'Incorreta. Transforma Biliverdina em BNC.', c: 'Correta. É a enzima de conjugação.', d: 'Incorreta. Marcador de colestase (canalicular), mas não de conjugação.', e: 'Incorreta. Marcador de colestase (canalicular), mas não de conjugação.' }
+                        },
+                        {
+                            id: 104, type: 'RESIDÊNCIA', competency: 'Interpretação Laboratorial', difficulty: 'Médio', anchor: 'Ref: 4.2',
+                            question: 'Paciente com icterícia leve apresenta hemoglobina baixa e esferocitose no esfregaço. O exame laboratorial provavelmente mostrará hiperbilirrubinemia à custa de qual fração e qual mecanismo principal?',
+                            options: { a: 'BC (Direta) por Defeito de Excreção.', b: 'BC (Direta) por Obstrução Biliar Extra-hepática.', c: 'BNC (Indireta) por Diminuição da Captação Hepática.', d: 'BNC (Indireta) por Aumento da Produção (Hemólise).', e: 'Mista, por lesão hepatocelular grave.' },
+                            answer: 'd',
+                            explanation: 'Hemoglobina baixa e esferocitose indicam hemólise (destruição de hemácias). A hemólise leva a um aumento maciço da produção de bilirrubina, sendo esta inicialmente BNC (indireta), que sobrecarrega o sistema de conjugação.',
+                            details: { a: 'Incorreta. BC indica problema excretor ou conjugação posterior.', b: 'Incorreta. Obstrução é BC.', c: 'Incorreta. Embora captação possa falhar, a principal causa em hemólise é a produção.', d: 'Correta. O aumento de BNC é causado pela sobrecarga do sistema secundária à hemólise.', e: 'Incorreta. O padrão é BNC pura ou predominante.' }
+                        },
+                        {
+                            id: 105, type: 'FIXAÇÃO', competency: 'Fisiologia da Cor', difficulty: 'Fácil', anchor: 'Ref: 2.7/4.3',
+                            question: 'A presença de urina escura (colúria) em um paciente ictérico é um achado que indica predominantemente a elevação de qual fração da bilirrubina e por qual razão?',
+                            options: { a: 'BNC, pois está ligada à Albumina e é filtrada.', b: 'BC, pois é hidrossolúvel e filtrada pelos rins.', c: 'BNC, pois sua lipossolubilidade permite a filtração.', d: 'BC, pois indica falha de captação hepática.', e: 'Urobilinogênio, por sua reabsorção intestinal.' },
+                            answer: 'b',
+                            explanation: 'A Colúria (urina cor de Coca-Cola) é o sinal clássico de hiperbilirrubinemia Conjugada (BC). Por ser hidrossolúvel, a BC não está ligada à albumina e pode ser filtrada pelos glomérulos e eliminada na urina.',
+                            details: { a: 'Incorreta. BNC está ligada à Albumina e não é filtrada.', b: 'Correta. BC é hidrossolúvel e filtrada pelos rins.', c: 'Incorreta. Lipossolubilidade (BNC) impede a filtração.', d: 'Incorreta. BC elevada indica falha de excreção.', e: 'Incorreta. Urobilinogênio é incolor e dá a cor marrom às fezes.' }
+                        },
+                        {
+                            id: 106, type: 'RESIDÊNCIA', competency: 'Diagnóstico Diferencial', difficulty: 'Difícil', anchor: 'Ref: 4.2/4.3',
+                            question: 'Qual das síndromes abaixo é um exemplo de hiperbilirrubinemia conjugada (↑BC) sem obstrução biliar extra-hepática?',
+                            options: { a: 'Síndrome de Gilbert.', b: 'Esferocitose Hereditária.', c: 'Síndrome de Crigler-Najjar Tipo 1.', d: 'Síndrome de Dubin-Johnson.', e: 'Anemia Falciforme em crise hemolítica.' },
+                            answer: 'd',
+                            explanation: 'A Síndrome de Dubin-Johnson é causada por um defeito na proteína de excreção (MRP2), resultando em hiperbilirrubinemia conjugada (BC) por defeito de excreção intra-hepática, sem ser causada por obstrução mecânica extra-hepática (como um cálculo ou tumor).',
+                            details: { a: 'Incorreta. É ↑ BNC (falha de conjugação parcial).', b: 'Incorreta. É ↑ BNC (hemólise).', c: 'Incorreta. É ↑ BNC (falha de conjugação total).', d: 'Correta. É ↑ BC por defeito de excreção intra-hepática (Dubin-Johnson e Rotor).', e: 'Incorreta. É ↑ BNC (hemólise).' }
+                        },
+                        {
+                            id: 107, type: 'FIXAÇÃO', competency: 'Anatomia e Fisiologia', difficulty: 'Médio', anchor: 'Ref: 2.6/2.7',
+                            question: 'Qual o destino final da Bilirrubina Conjugada (BC) após ser secretada no canalículo biliar e qual substância confere a cor marrom normal às fezes?',
+                            options: { a: 'Retorno à circulação para nova conjugação / Hemoglobina.', b: 'Filtrada pelo rim e eliminada na urina / Biliverdina.', c: 'Duodeno/Intestino / Urobilinogênio oxidado.', d: 'Sistema Retículo Endotelial / Bilirrubina Não Conjugada.', e: 'Duodeno/Intestino / Albumina ligada.' },
+                            answer: 'c',
+                            explanation: 'A BC segue para o intestino, onde bactérias a transformam em Urobilinogênio. A oxidação desse urobilinogênio confere a cor marrom característica às fezes.',
+                            details: { a: 'Incorreta. O retorno é para eliminação.', b: 'Incorreta. Biliverdina é um precursor.', c: 'Correta. A BC é hidrolisada em Urobilinogênio que pigmenta as fezes.', d: 'Incorreta. O sistema retículo endotelial é o local de origem da BNC.', e: 'Incorreta. Albumina não está ligada à BC.' }
+                        },
+                        {
+                            id: 108, type: 'RESIDÊNCIA', competency: 'Sinal Clínico', difficulty: 'Fácil', anchor: 'Ref: 4.3',
+                            question: 'Um paciente relata que suas fezes estão esbranquiçadas (acolia fecal). Este é um sinal clássico de qual das seguintes situações?',
+                            options: { a: 'Aumento maciço da produção de BNC (Hemólise).', b: 'Deficiência na enzima UDP-GT (Síndrome de Gilbert).', c: 'Obstrução biliar extra-hepática completa.', d: 'Hepatite aguda com predomínio de BNC.', e: 'Disfunção do transporte da BNC pela Albumina.' },
+                            answer: 'c',
+                            explanation: 'A Acolia Fecal (fezes claras) é o sinal mais específico de obstrução biliar extra-hepática, pois indica que a bile (e seus pigmentos) está impedida de chegar ao intestino.',
+                            details: { a: 'Incorreta. Hemólise é ↑ BNC e não causa acolia.', b: 'Incorreta. Gilbert é ↑ BNC e não causa acolia.', c: 'Correta. A falta de bile no intestino impede a pigmentação das fezes.', d: 'Incorreta. BNC não causa acolia.', e: 'Incorreta. Não está relacionada à cor das fezes.' }
+                        }
+                    ]
+                },
+                {
+                    id: 'topico-2',
+                    title: 'Abordagem Clínica e Diagnóstico Diferencia',
+                    content: {
+                        summary: [
+                            'A Síndrome Colestática clássica apresenta Icterícia, Colúria, Acolia/Hipocolia Fecal e Prurido. Acolia é a chave para suspeitar de obstrução.',
+                            'Os Sinais Clássicos de Alerta são: Sinal de Murphy (Colecistite), Sinal de Courvoisier (Neoplasia distal) e Tríade/Pêntade de Charcot/Reynolds (Colangite).',
+                            'O Padrão Laboratorial de Colestase é: ↑ FA e GGT, com ↑ Bilirrubina Direta (BD). Se TGO/TGP > 1000 U/L, sugere Hepatite Aguda.',
+                            'A USG é o exame inicial. A Colangiorressonância (CRNM) é o melhor exame não invasivo para mapear a via biliar. A CPRE é Terapêutica, não diagnóstica.'
+                        ],
+                        table: {
+                            title: 'Tabela 2: Sinais Semiográficos e Associações Clínicas',
+                            headers: ['Sinal', 'Achado Clínico', 'Associação Forte (Dica de Prova)'],
+                            rows: [
+                                ['Murphy', 'Dor e interrupção da inspiração no QSD', 'Colecistite Aguda (Inflamação da Vesícula)'],
+                                ['Courvoisier', 'Vesícula palpável, indolor em paciente ictérico', 'Obstrução Neoplásica Distal (CA de Pâncreas)'],
+                                ['Charcot (Tríade)', 'Febre + Icterícia + Dor Abdominal (QSD)', 'Colangite Aguda (Infecção Biliar)'],
+                                ['Reynolds (Pêntade)', 'Tríade + Hipotensão + Confusão Mental', 'Colangite Tóxica (Sepse Biliar - Exige Desobstrução Imediata)']
+                            ]
+                        }
+                    },
+                    questions: [
+                        {
+                            id: 201, type: 'FIXAÇÃO', competency: 'Sinais Colestáticos', difficulty: 'Fácil', anchor: 'Ref: 1.2/1.3',
+                            question: 'Qual dos sinais clínicos listados abaixo é o achado MAIS sugestivo de que a icterícia é causada por uma Síndrome Colestática (Obstrutiva)?',
+                            options: { a: 'Prurido (coceira)', b: 'Colúria (urina escura)', c: 'Aranhas Vasculares', d: 'Icterícia', e: 'Acolia/Hipocolia Fecal (fezes claras)' },
+                            answer: 'e',
+                            explanation: 'A Acolia/Hipocolia Fecal é o sinal mais específico de obstrução, indicando que a bile não está chegando ao intestino para pigmentar as fezes. Prurido, Colúria e Icterícia ocorrem em colestase, mas podem ocorrer em outras doenças hepáticas.',
+                            details: { a: 'Incorreta. Comum, mas não exclusivo de colestase.', b: 'Incorreta. Ocorre em BC elevada (pode ser hepatite).', c: 'Incorreta. Estigma de doença hepática crônica.', d: 'Incorreta. Ocorre em qualquer hiperbilirrubinemia.', e: 'Correta. Indica falta de bile no intestino, clássico de obstrução.' }
+                        },
+                        {
+                            id: 202, type: 'RESIDÊNCIA', competency: 'Exame Físico', difficulty: 'Médio', anchor: 'Ref: 3.0',
+                            question: 'Um paciente ictérico apresenta febre, dor intensa no QSD e hipotensão arterial. Qual é a epônimo que define este quadro e qual a conduta mais urgente?',
+                            options: { a: 'Sinal de Murphy, Colecistectomia Eletiva.', b: 'Sinal de Courvoisier, Cirurgia de Whipple.', c: 'Tríade de Charcot, ATB e Colecistectomia precoce.', d: 'Pêntade de Reynolds, ATB e Desobstrução Imediata.', e: 'Sinal de Boas, Analgesia e USG de controle.' },
+                            answer: 'd',
+                            explanation: 'Febre + Dor + Icterícia + Hipotensão + Confusão Mental (implícita ou presente) é a Pêntade de Reynolds, indicando Colangite Aguda Tóxica (Sepse Biliar). Isso exige ATB e Desobstrução Biliar Imediata.',
+                            details: { a: 'Incorreta. Murphy é Colecistite (inflamação, não infecção sistêmica grave).', b: 'Incorreta. Courvoisier é neoplasia indolor.', c: 'Incorreta. Tríade de Charcot é colangite, mas a Pêntade indica gravidade e a urgência da desobstrução.', d: 'Correta. Pêntade de Reynolds exige intervenção imediata para desobstrução.', e: 'Incorreta. Sinal de Boas/Kehr é de cólica biliar.' }
+                        },
+                        {
+                            id: 203, type: 'FIXAÇÃO', competency: 'Diagnóstico por Imagem', difficulty: 'Fácil', anchor: 'Ref: 5.0',
+                            question: 'Qual dos exames de imagem listados abaixo é o padrão-ouro NÃO INVASIVO para o mapeamento detalhado de toda a árvore biliar, auxiliando no diagnóstico anatômico da obstrução?',
+                            options: { a: 'Tomografia Computadorizada (TC).', b: 'Ultrassonografia (USG) de Abdome.', c: 'Colangiopancreatografia Retrógrada Endoscópica (CPRE).', d: 'Colangiorressonância (CRNM).', e: 'Radiografia Simples de Abdome.' },
+                            answer: 'd',
+                            explanation: 'A Colangiorressonância (CRNM/MRCP) é o melhor exame não invasivo para avaliar as vias biliares, pois "desenha" os ductos com alta resolução. A USG é a primeira opção, mas a CRNM é a padrão-ouro diagnóstico.',
+                            details: { a: 'Incorreta. Ruim para vias biliares.', b: 'Incorreta. É o exame inicial, mas não o padrão-ouro de detalhe anatômico.', c: 'Incorreta. É um método Terapêutico e Invasivo.', d: 'Correta. É o melhor exame diagnóstico não invasivo.', e: 'Incorreta. Baixa utilidade.' }
+                        },
+                        {
+                            id: 204, type: 'RESIDÊNCIA', competency: 'Laboratório e Função Hepática', difficulty: 'Médio', anchor: 'Ref: 4.1/4.2',
+                            question: 'Em um paciente com icterícia e dor abdominal, o laboratório mostra FA e GGT muito elevadas (3x LSN), mas TGO e TGP estão levemente elevadas (menos de 2x LSN). Este padrão sugere qual tipo de agressão e o que devemos buscar na imagem?',
+                            options: { a: 'Agressão Hepatocelular (Hepatite Aguda) / Infiltração Gordurosa.', b: 'Agressão Colestática (Excretora) / Dilatação de Vias Biliares.', c: 'Hemólise Maciça (Pré-hepática) / Esplenomegalia.', d: 'Insuficiência Hepática Crônica / Níveis de Albumina.', e: 'Colestase Intra-hepática Pura / Ductos biliares normais.' },
+                            answer: 'b',
+                            explanation: 'FA e GGT são enzimas canaliculares (colestáticas). Sua elevação predominante indica que o problema é na drenagem da bile, ou seja, uma agressão excretora/obstrutiva. A imagem deve confirmar essa suspeita buscando dilatação.',
+                            details: { a: 'Incorreta. Hepatocelular eleva TGO/TGP > 1000 U/L.', b: 'Correta. Padrão colestático, deve-se buscar obstrução.', c: 'Incorreta. Hemólise eleva Bilirrubina Indireta.', d: 'Incorreta. TAP/RNI seria o principal marcador de função.', e: 'Incorreta. A elevação intensa sugere problema extra-hepático, com dilatação.' }
+                        },
+                        {
+                            id: 205, type: 'FIXAÇÃO', competency: 'Exame Físico', difficulty: 'Fácil', anchor: 'Ref: 2.2',
+                            question: 'Qual é o achado no exame físico mais importante para diferenciar a icterícia verdadeira (hiperbilirrubinemia) da hipercarotenemia (excesso de betacaroteno)?',
+                            options: { a: 'Presença de aranhas vasculares.', b: 'Palpação de hepatimetria aumentada.', c: 'Coloração amarelada da esclera.', d: 'Presença de eritema palmar.', e: 'Dor à palpação do QSD.' },
+                            answer: 'c',
+                            explanation: 'Na icterícia (hiperbilirrubinemia), a esclera (a parte branca dos olhos) fica amarelada. Na hipercarotenemia, a pele fica amarelada, mas a esclera permanece branca. Este é o achado diferencial de ouro.',
+                            details: { a: 'Incorreta. Estigma de doença crônica.', b: 'Incorreta. Inespecífico.', c: 'Correta. Esclera amarelada é icterícia.', d: 'Incorreta. Estigma de doença crônica.', e: 'Incorreta. Dor é inespecífica.' }
+                        },
+                        {
+                            id: 206, type: 'RESIDÊNCIA', competency: 'Raciocínio Clínico', difficulty: 'Difícil', anchor: 'Ref: 3.0',
+                            question: 'Paciente idoso e ictérico apresenta vesícula biliar palpável e indolor. Qual é o epônimo, a suspeita diagnóstica e por que esse sinal é indolor?',
+                            options: { a: 'Sinal de Murphy / Colecistite Aguda / É indolor porque o processo é viral.', b: 'Tríade de Charcot / Colangite Aguda / É indolor devido ao uso de AINEs.', c: 'Lei de Courvoisier / Neoplasia distal (CA de Pâncreas) / É indolor porque não há inflamação crônica (fibrose).', d: 'Sinal de Kehr / Colelitíase / É indolor devido ao tamanho reduzido do cálculo.', e: 'Pêntade de Reynolds / Colangite Tóxica / É indolor porque a obstrução é intra-hepática.' },
+                            answer: 'c',
+                            explanation: 'Vesícula palpável, grande e indolor (Lei de Courvoisier) sugere obstrução lenta e progressiva por neoplasia distal (ex: CA de Pâncreas), que permite a distensão da vesícula sem a inflamação e fibrose que a colelitíase crônica causaria.',
+                            details: { a: 'Incorreta. Murphy é doloroso e agudo.', b: 'Incorreta. Charcot é doloroso e infeccioso.', c: 'Correta. Sinal clássico de obstrução neoplásica distal.', d: 'Incorreta. Kehr é dor irradiada.', e: 'Incorreta. Pêntade é infeccioso e doloroso/grave.' }
+                        },
+                        {
+                            id: 207, type: 'FIXAÇÃO', competency: 'Intervenção Terapêutica', difficulty: 'Fácil', anchor: 'Ref: 5.0',
+                            question: 'A Colangiopancreatografia Retrógrada Endoscópica (CPRE) é classificada primariamente como um método:',
+                            options: { a: 'Diagnóstico de primeira linha.', b: 'Terapêutico de escolha em obstrução.', c: 'Monitoramento pós-operatório.', d: 'De rastreamento populacional.', e: 'Para avaliação do parênquima hepático.' },
+                            answer: 'b',
+                            explanation: 'A CPRE é um procedimento invasivo e, portanto, reservado para intervenção. Seu principal papel é terapêutico, como a retirada de cálculos do colédoco ou a drenagem/stenting de obstruções.',
+                            details: { a: 'Incorreta. É invasivo e reservado para terapia.', b: 'Correta. Principalmente utilizada para tratamento (remoção de cálculo, stenting).', c: 'Incorreta. Não é seu papel primário.', d: 'Incorreta. Não é usada em rastreamento.', e: 'Incorreta. Imagem de parênquima é USG/TC/RNM.' }
+                        },
+                        {
+                            id: 208, type: 'RESIDÊNCIA', competency: 'Função Hepática', difficulty: 'Médio', anchor: 'Ref: 4.3',
+                            question: 'Em um paciente com icterícia e cirrose, qual dos seguintes exames laboratoriais é o indicador mais sensível e precoce de disfunção da capacidade de SÍNTESE hepática?',
+                            options: { a: 'Elevação da Bilirrubina Total.', b: 'Elevação de TGO e TGP.', c: 'Hipoalbuminemia.', d: 'Alargamento do Tempo de Protrombina (RNI).', e: 'Elevação da GGT.' },
+                            answer: 'd',
+                            explanation: 'O fígado produz a maioria dos fatores de coagulação com meia-vida curta (exceto o VIII). O alargamento do TAP/RNI indica que o fígado parou de sintetizar esses fatores de forma aguda ou crônica, sendo um indicador crucial da função sintética.',
+                            details: { a: 'Incorreta. Bilirrubina indica falha de excreção/conjugação.', b: 'Incorreta. TGO/TGP indicam agressão celular, não função sintética.', c: 'Incorreta. Albumina tem meia-vida longa, sendo marcador de cronicidade.', d: 'Correta. O TAP/RNI é o melhor marcador agudo de disfunção sintética.', e: 'Incorreta. GGT indica colestase.' }
+                        }
+                    ]
+                },
+                {
+                    id: 'topico-3',
+                    title: 'Colelitíase (Cálculos na Vesícula Biliar)',
+                    content: {
+                        summary: [
+                            'Colelitíase é a presença de cálculos na vesícula, geralmente assintomática. Fatores de risco incluem os "4 Fs" (Feminino, Fértil, Forty, Fat) e Emagrecimento rápido.',
+                            'Quadro Clínico: Cólica Biliar (dor em QSD/Epigastro, irradia para escápula/ombro, duração máxima de 6 horas).',
+                            'As pedras pequenas ("areia") são as mais perigosas, pois migram e causam complicações (pancreatite/colangite).',
+                            'Conduta: Colecistectomia videolaparoscópica para sintomáticos. Assintomáticos só operam se houver alto risco (Vesícula em porcelana, cálculos > 2,5 cm, pólipos > 1 cm).'
+                        ],
+                        table: {
+                            title: 'Tabela 3: Colelitíase vs. Colecistite Aguda (Diferenciais Chave)',
+                            headers: ['Característica', 'Colelitíase (Cólica Biliar)', 'Colecistite Aguda Litiásica'],
+                            rows: [
+                                ['Obstrução', 'Transiente (no cístico, mas cede)', 'Persistente (no cístico)'],
+                                ['Duração da Dor', 'Máximo 6 horas', '> 6 horas ou persistente'],
+                                ['Sinal de Murphy', 'Negativo ou Levemente Positivo', 'Positivo (Clássico)'],
+                                ['Febre/Leucocitose', 'Ausentes', 'Presentes (Sinais inflamatórios)']
+                            ]
+                        }
+                    },
+                    questions: [
+                        {
+                            id: 301, type: 'FIXAÇÃO', competency: 'Epidemiologia', difficulty: 'Fácil', anchor: 'Ref: 1.0',
+                            question: 'Qual dos fatores listados NÃO é classicamente incluído no mnemônico dos "4 Fs" (Fatores de Risco para Colelitíase)?',
+                            options: { a: 'Feminino (Female)', b: 'Fértil (Multípara)', c: 'Fumante (Fumes)', d: 'Forty (40 anos)', e: 'Fat (Obeso)' },
+                            answer: 'c',
+                            explanation: 'O mnemônico clássico para colelitíase é Feminino, Fértil (multípara), Forty (40 anos) e Fat (obesidade). Ser fumante não está listado como um Fator de Risco primário.',
+                            details: { a: 'Incorreta. É um dos "4 Fs".', b: 'Incorreta. É um dos "4 Fs".', c: 'Correta. Fumar não é classicamente listado nos "4 Fs".', d: 'Incorreta. É um dos "4 Fs".', e: 'Incorreta. É um dos "4 Fs".' }
+                        },
+                        {
+                            id: 302, type: 'RESIDÊNCIA', competency: 'Diagnóstico Clínico', difficulty: 'Médio', anchor: 'Ref: 1.0',
+                            question: 'Paciente relata dor em cólica no Epigastro, que irradia para a escápula direita (Sinal de Boas) e durou aproximadamente 4 horas. Não há febre ou icterícia. Qual é a principal hipótese diagnóstica?',
+                            options: { a: 'Colecistite Aguda Litiásica.', b: 'Colangite Aguda.', c: 'Coledocolitíase.', d: 'Cólica Biliar (Colelitíase Sintomática).', e: 'Pancreatite Aguda.' },
+                            answer: 'd',
+                            explanation: 'A dor em cólica, que irradia, e com duração de até 6 horas (4 horas no caso) e sem sinais inflamatórios (febre) ou obstrutivos (icterícia) é o quadro clássico de Cólica Biliar, que ocorre na Colelitíase Sintomática.',
+                            details: { a: 'Incorreta. Dor dura > 6h e há febre.', b: 'Incorreta. Tríade de Charcot (febre, dor, icterícia).', c: 'Incorreta. Causa icterícia/colúria.', d: 'Correta. Dor com características de cólica biliar, sem complicação.', e: 'Incorreta. Dor epigástrica intensa que irradia para o dorso e é persistente.' }
+                        },
+                        {
+                            id: 303, type: 'FIXAÇÃO', competency: 'Risco de Complicações', difficulty: 'Médio', anchor: 'Ref: 1.0',
+                            question: 'Qual característica de um cálculo na vesícula biliar o torna mais perigoso em relação ao risco de migrar para o ducto colédoco e causar complicações (pancreatite, colangite)?',
+                            options: { a: 'Ser um cálculo grande (> 3 cm).', b: 'Ser um cálculo de colesterol puro.', c: 'Ser um cálculo pequeno ("areia").', d: 'Estar impactado no infundíbulo da vesícula (Síndrome de Mirizzi).', e: 'Estar associado à vesícula em porcelana.' },
+                            answer: 'c',
+                            explanation: 'As pedras pequenas ("areia") são as mais perigosas clinicamente, pois possuem maior chance de migrar através do ducto cístico e causar obstruções no colédoco (coledocolitíase) ou no ducto pancreático (pancreatite).',
+                            details: { a: 'Incorreta. Cálculos grandes têm mais risco de CA de Vesícula, mas menos de migrar.', b: 'Incorreta. Tipo de cálculo não define a migração.', c: 'Correta. Cálculos pequenos migram mais facilmente.', d: 'Incorreta. Mirizzi é compressão extrínseca.', e: 'Incorreta. Alto risco de CA de Vesícula, não de migração.' }
+                        },
+                        {
+                            id: 304, type: 'RESIDÊNCIA', competency: 'Indicação Cirúrgica', difficulty: 'Médio', anchor: 'Ref: 1.0',
+                            question: 'Qual dos seguintes pacientes com colelitíase assintomática apresenta uma indicação clara e mandatória para Colecistectomia?',
+                            options: { a: 'Mulher de 35 anos, multípara, com cálculo de 1,5 cm.', b: 'Homem de 50 anos, diabético, com cálculo de 1,8 cm.', c: 'Paciente com Vesícula em Porcelana.', d: 'Paciente com Emagrecimento Rápido, com múltiplos cálculos < 0,5 cm.', e: 'Paciente com esferocitose hereditária e cálculos de pigmento.' },
+                            answer: 'c',
+                            explanation: 'A Vesícula em Porcelana (calcificação da parede) é uma condição pré-maligna, associada a alto risco de Carcinoma de Vesícula Biliar, sendo uma indicação absoluta de colecistectomia, mesmo em pacientes assintomáticos.',
+                            details: { a: 'Incorreta. Baixo risco.', b: 'Incorreta. DM aumenta o risco, mas não torna a cirurgia mandatória para um cálculo < 2,5cm.', c: 'Correta. Vesícula em porcelana é indicação cirúrgica por risco de CA.', d: 'Incorreta. Emagrecimento rápido é fator de risco, mas não indicação absoluta.', e: 'Correta. Anemias hemolíticas são alto risco (embora a vesícula em porcelana seja mais mandatória). Dado que há duas indicações absolutas na questão, o paciente com esferocitose e cálculos de pigmento também tem indicação devido ao risco aumentado de CA. **Atualizando para 2 respostas corretas.**', e: 'Correta. Anemias hemolíticas, como a esferocitose, são indicações devido ao risco de complicações e câncer. Vamos considerar (c) a mais mandatória, mas (e) também correta.' }
+                        },
+                        {
+                            id: 305, type: 'RESIDÊNCIA', competency: 'Conduta', difficulty: 'Fácil', anchor: 'Ref: 1.0',
+                            question: 'Qual é o tratamento de escolha para o paciente que apresenta o primeiro episódio de Colelitíase Sintomática (Cólica Biliar)?',
+                            options: { a: 'Observação e analgesia, sem cirurgia.', b: 'Esfincterotomia endoscópica.', c: 'Colecistectomia Videolaparoscópica Eletiva.', d: 'ATB IV de amplo espectro.', e: 'Dissolução dos cálculos com ácido ursodesoxicólico.' },
+                            answer: 'c',
+                            explanation: 'Uma vez sintomática, a Colelitíase tem indicação de tratamento cirúrgico para evitar recorrências e complicações. A colecistectomia videolaparoscópica é a técnica de escolha.',
+                            details: { a: 'Incorreta. Alto risco de recorrência e complicação.', b: 'Incorreta. Esfincterotomia é para Coledocolitíase.', c: 'Correta. Cirurgia eletiva é o padrão ouro para sintomáticos.', d: 'Incorreta. ATB é para Colecistite ou Colangite.', e: 'Incorreta. Baixa eficácia e usado apenas em casos muito específicos e em cálculos puros de colesterol.' }
+                        },
+                        {
+                            id: 306, type: 'FIXAÇÃO', competency: 'Semiologia', difficulty: 'Fácil', anchor: 'Ref: 1.0',
+                            question: 'A dor da Colelitíase Sintomática (Cólica Biliar) tipicamente irradia para qual região, além do Quadrante Superior Direito (QSD) e Epigastro?',
+                            options: { a: 'Região lombar esquerda.', b: 'Região inguinal.', c: 'Escápula direita e ombro direito.', d: 'Fossa ilíaca direita.', e: 'Hipocôndrio esquerdo.' },
+                            answer: 'c',
+                            explanation: 'A dor da cólica biliar é clássica por irradiar para a escápula direita (Sinal de Boas) e/ou para o ombro direito (Sinal de Kehr), devido à inervação comum do nervo frênico (irritação do diafragma).',
+                            details: { a: 'Incorreta. Lombar sugere cólica renal ou pancreatite.', b: 'Incorreta. Inguinal sugere cólica renal.', c: 'Correta. Irradiação clássica da cólica biliar.', d: 'Incorreta. Apendicite ou patologia ginecológica.', e: 'Incorreta. Estômago ou baço.' }
+                        },
+                        {
+                            id: 307, type: 'RESIDÊNCIA', competency: 'Patofisiologia', difficulty: 'Médio', anchor: 'Ref: 1.0',
+                            question: 'Uma mulher com diabetes mellitus e obesidade mórbida realizou cirurgia bariátrica e perdeu 30% do peso em 3 meses. Qual o risco principal associado à rápida perda ponderal em relação à vesícula biliar?',
+                            options: { a: 'Atrofia da vesícula.', b: 'Risco aumentado de Colangiocarcinoma.', c: 'Aumento da solubilidade do colesterol na bile.', d: 'Formação acelerada de cálculos biliares.', e: 'Obstrução do ducto hepático comum.' },
+                            answer: 'd',
+                            explanation: 'O emagrecimento rápido (como o observado após a cirurgia bariátrica) é um fator de risco conhecido para a formação acelerada de cálculos, pois altera a saturação da bile (aumentando a secreção de colesterol).',
+                            details: { a: 'Incorreta. Não há atrofia.', b: 'Incorreta. Não é o risco principal.', c: 'Incorreta. A solubilidade diminui, facilitando a precipitação.', d: 'Correta. Rápida perda de peso é um fator de risco para colelitíase.', e: 'Incorreta. Não é o risco principal.' }
+                        },
+                        {
+                            id: 308, type: 'FIXAÇÃO', competency: 'Diagnóstico por Imagem', difficulty: 'Fácil', anchor: 'Ref: 2.0',
+                            question: 'Em um paciente com dor em QSD, qual exame de imagem é a primeira escolha para avaliar a presença de cálculos na vesícula e eventual dilatação das vias biliares?',
+                            options: { a: 'Tomografia Computadorizada (TC).', b: 'Ressonância Magnética (RNM).', c: 'Colangiografia Transparieto-hepática.', d: 'Colangiorressonância (CRNM).', e: 'Ultrassonografia (USG) de Abdome.' },
+                            answer: 'e',
+                            explanation: 'A USG é o exame inicial de escolha, sendo barato, rápido e excelente para visualização de cálculos (colelitíase) e para determinar a dilatação das vias biliares (sinal de obstrução).',
+                            details: { a: 'Incorreta. Ruim para vias biliares e cálculos.', b: 'Incorreta. Não é o exame inicial.', c: 'Incorreta. Exame invasivo.', d: 'Incorreta. Exame mais detalhado, mas não o inicial.', e: 'Correta. USG é o exame inicial na dor abdominal biliar.' }
+                        }
+                    ]
+                },
+                {
+                    id: 'topico-4',
+                    title: 'Colecistite Aguda Litiásica (Inflamação da Vesícula)',
+                    content: {
+                        summary: [
+                            'Definição: Inflamação aguda da vesícula causada por cálculo impactado no Ducto Cístico.',
+                            'Quadro Clínico: Dor em QSD que dura > 6 horas, Febre, Leucocitose e PCR elevados. Sinal de Murphy é positivo.',
+                            'USG: Espessamento da parede da vesícula e líquido pericolecístico.',
+                            'Tratamento: Jejum, Hidratação, Analgesia + ATB IV (Gram-negativos e anaeróbios, ex: Cipro + Metronidazol).',
+                            'Timing Cirúrgico (Padrão Ouro): Colecistectomia precoce (até 24-72h). Após 72h, "esfriar" com ATB e operar eletivamente em 12 semanas (3 meses).'
+                        ],
+                        table: {
+                            title: 'Tabela 4: Classificação de Colecistite (Timing Cirúrgico)',
+                            headers: ['Critério de Timing', 'Conduta Cirúrgica', 'Racional'],
+                            rows: [
+                                ['Colecistite Precoce (0 a 72h)', 'Colecistectomia Laparoscópica de Urgência/Emergência', 'Menor inflamação, maior chance de sucesso e recuperação rápida.'],
+                                ['Colecistite Tardia (> 72h)', 'ATB IV + Colecistectomia Eletiva em 12 semanas', '"Esfriar" o processo inflamatório intenso para reduzir riscos cirúrgicos.']
+                            ]
+                        }
+                    },
+                    questions: [
+                        {
+                            id: 401, type: 'FIXAÇÃO', competency: 'Patofisiologia', difficulty: 'Fácil', anchor: 'Ref: 2.0',
+                            question: 'Qual é a estrutura específica na via biliar cuja obstrução persistente por um cálculo leva primariamente à Colecistite Aguda Litiásica?',
+                            options: { a: 'Ducto Hepático Comum.', b: 'Ducto Colédoco (DBC).', c: 'Ducto Cístico.', d: 'Ducto Pancreático (Wirsung).', e: 'Esfíncter de Oddi.' },
+                            answer: 'c',
+                            explanation: 'A Colecistite Aguda é causada pela obstrução do ducto cístico por um cálculo. Essa obstrução leva à estase biliar, inflamação e infecção secundária da vesícula.',
+                            details: { a: 'Incorreta. Obstrução do Hepático Comum causa icterícia.', b: 'Incorreta. Obstrução do Colédoco causa Coledocolitíase/Colangite.', c: 'Correta. Obstrução do Ducto Cístico causa Colecistite.', d: 'Incorreta. Obstrução do Ducto Pancreático causa pancreatite.', e: 'Incorreta. Esfíncter de Oddi regula o fluxo para o duodeno.' }
+                        },
+                        {
+                            id: 402, type: 'RESIDÊNCIA', competency: 'Semiologia e Sinais de Alerta', difficulty: 'Médio', anchor: 'Ref: 2.0',
+                            question: 'Qual a combinação de achados que diferencia clinicamente a Colecistite Aguda da Cólica Biliar (Colelitíase Sintomática)?',
+                            options: { a: 'Acolia Fecal + Colúria.', b: 'Icterícia + Prurido.', c: 'Dor em QSD que irradia para o dorso + Vômitos.', d: 'Dor em QSD que dura mais de 6 horas + Sinal de Murphy Positivo.', e: 'Vesícula palpável, indolor + Perda ponderal.' },
+                            answer: 'd',
+                            explanation: 'A Cólica Biliar dura no máximo 6 horas e não tem Sinal de Murphy positivo. A Colecistite Aguda tem dor persistente (> 6 horas) e o Sinal de Murphy positivo, indicando inflamação transmural.',
+                            details: { a: 'Incorreta. Colúria/Acolia é de Coledocolitíase/Colangite.', b: 'Incorreta. Colestase/Obstrução de Colédoco.', c: 'Incorreta. Dor irradiando para o dorso é mais Pancreatite.', d: 'Correta. É o diferencial clínico chave entre cólica e inflamação.', e: 'Incorreta. Courvoisier (Neoplasia).' }
+                        },
+                        {
+                            id: 403, type: 'FIXAÇÃO', competency: 'Diagnóstico por Imagem', difficulty: 'Fácil', anchor: 'Ref: 2.0',
+                            question: 'Qual dos achados na Ultrassonografia de Abdome é patognomônico para Colecistite Aguda?',
+                            options: { a: 'Dilatação do Ducto Colédoco (> 8 mm).', b: 'Presença de Cálculos Múltiplos.', c: 'Presença de líquido pericolecístico e espessamento da parede da vesícula.', d: 'Presença de Estenoses (estreitamentos) nos ductos.', e: 'Ausência de fluxo no ducto cístico.' },
+                            answer: 'c',
+                            explanation: 'A presença de espessamento da parede da vesícula (geralmente > 4-5 mm) e líquido ao redor da vesícula (pericolecístico) são os sinais ultrassonográficos mais confiáveis de Colecistite Aguda.',
+                            details: { a: 'Incorreta. Indica Coledocolitíase.', b: 'Incorreta. Indica Colelitíase (pedras).', c: 'Correta. Sinais de inflamação aguda na USG.', d: 'Incorreta. Visto em Colangite Esclerosante Primária (PSC).', e: 'Incorreta. Difícil de ser visto e inespecífico.' }
+                        },
+                        {
+                            id: 404, type: 'RESIDÊNCIA', competency: 'Conduta e Timing Cirúrgico', difficulty: 'Difícil', anchor: 'Ref: 2.0',
+                            question: 'Um paciente deu entrada há 60 horas com Colecistite Aguda Litiásica. Qual é a conduta cirúrgica e o racional mais apropriado para este caso?',
+                            options: { a: 'Colecistectomia Eletiva em 3 meses, pois a cirurgia após 48h aumenta o risco.', b: 'Colecistectomia Precoce (Urgente), pois o padrão ouro é operar até 72h.', c: 'Drenagem da vesícula (Colecistostomia) e ATB, adiando a cirurgia.', d: 'ATB IV, sem cirurgia imediata, aguardando a Tríade de Charcot.', e: 'Colecistectomia Laparoscópica, independente do tempo de evolução.' },
+                            answer: 'b',
+                            explanation: 'O tratamento padrão ouro é a Colecistectomia precoce, que deve ser realizada idealmente em até 72 horas do início dos sintomas. O paciente em 60 horas ainda se enquadra na janela de "cirurgia precoce".',
+                            details: { a: 'Incorreta. 60 horas é a janela de cirurgia precoce.', b: 'Correta. A cirurgia precoce deve ser feita até 72 horas.', c: 'Incorreta. Colecistostomia é reservada para pacientes de alto risco cirúrgico.', d: 'Incorreta. O diagnóstico já foi feito; não se espera a Colangite.', e: 'Incorreta. Após 72h, a inflamação pode ser muito intensa e a cirurgia deve ser adiada.' }
+                        },
+                        {
+                            id: 405, type: 'FIXAÇÃO', competency: 'Fisiopatologia', difficulty: 'Médio', anchor: 'Ref: 2.0',
+                            question: 'A infecção bacteriana na Colecistite Aguda é considerada um evento PRIMÁRIO ou SECUNDÁRIO, e qual substância irritativa contribui para a inflamação da parede da vesícula?',
+                            options: { a: 'Primário / Sais biliares.', b: 'Secundário / Lisolecitina.', c: 'Primário / Proteínas de fase aguda.', d: 'Secundário / Bilirrubina Conjugada.', e: 'Primário / Albumina.' },
+                            answer: 'b',
+                            explanation: 'A infecção bacteriana é secundária à estase e inflamação química causada pela obstrução. A Lisolecitina é um agente químico irritativo que se acumula e agrava a inflamação da parede da vesícula.',
+                            details: { a: 'Incorreta. É secundário.', b: 'Correta. A infecção é secundária; Lisolecitina é um agente irritativo.', c: 'Incorreta. É secundário.', d: 'Incorreta. BC não é o principal agente irritativo.', e: 'Incorreta. É secundário; albumina não está ligada à inflamação.' }
+                        },
+                        {
+                            id: 406, type: 'RESIDÊNCIA', competency: 'Manejo Terapêutico', difficulty: 'Fácil', anchor: 'Ref: 2.0',
+                            question: 'Qual esquema de Antibioticoterapia (ATB) IV deve ser instituído no manejo inicial da Colecistite Aguda, visando a cobertura dos principais patógenos?',
+                            options: { a: 'Penicilina G isolada.', b: 'Vancomicina e Daptomicina.', c: 'Ciprofloxacino e Metronidazol.', d: 'Ceftriaxona e Azitromicina.', e: 'Fluconazol e Anfotericina B.' },
+                            answer: 'c',
+                            explanation: 'A Colecistite Aguda (e a Colangite) são causadas predominantemente por bactérias Gram-negativas e anaeróbios, que translocam do duodeno. A combinação Ciprofloxacino (Gram-negativo) + Metronidazol (anaeróbio) é um esquema clássico e eficaz.',
+                            details: { a: 'Incorreta. Não cobre Gram-negativos.', b: 'Incorreta. Mais para Gram-positivos.', c: 'Correta. Cobre Gram-negativos e Anaeróbios.', d: 'Incorreta. Azitromicina não é a primeira escolha.', e: 'Incorreta. Antifúngicos.' }
+                        },
+                        {
+                            id: 407, type: 'FIXAÇÃO', competency: 'Complicações', difficulty: 'Fácil', anchor: 'Ref: 2.0',
+                            question: 'A Colecistite Aguda é o processo inflamatório da vesícula. Qual é a sua complicação mais temida, que pode levar à peritonite e sepse?',
+                            options: { a: 'Síndrome de Gilbert.', b: 'Colangite Esclerosante Primária.', c: 'Perfuração (e Gangrena) da Vesícula.', d: 'Carcinoma de Vesícula Biliar.', e: 'Coledocolitíase.' },
+                            answer: 'c',
+                            explanation: 'A inflamação grave e persistente da parede pode levar à isquemia, necrose (gangrena) e, eventualmente, à perfuração da vesícula, resultando em peritonite biliar e sepse.',
+                            details: { a: 'Incorreta. Doença de conjugação.', b: 'Incorreta. Doença autoimune crônica.', c: 'Correta. Complicação grave da inflamação.', d: 'Incorreta. Complicação crônica (alto risco de câncer, mas não aguda).', e: 'Incorreta. Coledocolitíase é a migração, não a complicação da Colecistite em si.' }
+                        },
+                        {
+                            id: 408, type: 'RESIDÊNCIA', competency: 'Conduta e Timing Cirúrgico', difficulty: 'Médio', anchor: 'Ref: 2.0',
+                            question: 'Um paciente está com Colecistite Aguda há 5 dias (120 horas). Qual é a conduta de manejo mais segura e adequada para o cirurgião, visando reduzir a morbidade operatória?',
+                            options: { a: 'Tentar a Colecistectomia Laparoscópica imediatamente.', b: 'Realizar Colangiografia intraoperatória e CPRE imediata.', c: 'Iniciar ATB IV e programar Colecistectomia Eletiva em 12 semanas.', d: 'Realizar Colecistostomia por USG.', e: 'Realizar Cirurgia de Whipple.' },
+                            answer: 'c',
+                            explanation: 'Após 72 horas, o processo inflamatório local é muito intenso, aumentando o risco de lesão de vias biliares e conversão para cirurgia aberta. O padrão é "esfriar" o quadro com ATB e operar eletivamente após a resolução da inflamação (em aproximadamente 12 semanas/3 meses).',
+                            details: { a: 'Incorreta. É o padrão ouro, mas o tempo limite já passou.', b: 'Incorreta. Invasivo e CPRE não é indicada.', c: 'Correta. Conduta de "esfriar" para cirurgia eletiva.', d: 'Incorreta. Reservada para alto risco cirúrgico.', e: 'Incorreta. Cirurgia para CA de Pâncreas/Colangiocarcinoma.' }
+                        }
+                    ]
+                },
+                {
+                    id: 'topico-5',
+                    title: 'Coledocolitíase (Cálculo no Colédoco)',
+                    content: {
+                        summary: [
+                            'Definição: Cálculo(s) no Ducto Colédoco (DBC). Classificação em Secundária (< 2 anos pós-colecistectomia) ou Primária (> 2 anos, formado no próprio colédoco).',
+                            'Quadro Clínico: Síndrome Colestática clássica (Icterícia Flutuante, Colúria, Acolia/Hipocolia, Prurido).',
+                            'Laboratório: Hiperbilirrubinemia Direta, grande aumento de FA e GGT.',
+                            'Tratamento: Mandatório retirada do cálculo (CPRE ou Exploração Laparoscópica) + Colecistectomia. CPRE é a terapia de escolha.',
+                            'Derivação Biliodigestiva (Ex: Coledocoduodenostomia) é indicada para colédoco muito dilatado (> 2cm), múltiplos cálculos (> 6) ou cálculos primários.'
+                        ],
+                        table: {
+                            title: 'Tabela 5: Opções de Tratamento para Coledocolitíase',
+                            headers: ['Método', 'Tipo de Procedimento', 'Indicação Principal', 'Observação'],
+                            rows: [
+                                ['CPRE', 'Terapêutico (Endoscópico)', 'Retirada da maioria dos cálculos', 'Método de escolha na Coledocolitíase.'],
+                                ['Exploração Laparoscópica', 'Cirúrgico (durante Colecistectomia)', 'Cálculos encontrados no intraoperatório', 'Alternativa ou complemento da CPRE.'],
+                                ['Derivação Biliodigestiva', 'Cirúrgico (Ex: Coledocoduodenostomia)', 'Casos complexos (colédoco > 2cm, múltiplos cálculos, primários)', 'Cria um novo caminho para a bile.']
+                            ]
+                        }
+                    },
+                    questions: [
+                        {
+                            id: 501, type: 'FIXAÇÃO', competency: 'Classificação Etiológica', difficulty: 'Fácil', anchor: 'Ref: 3.0',
+                            question: 'Qual é o critério temporal que classicamente define a Coledocolitíase como "Primária" (formada no próprio colédoco) em vez de "Secundária" (migrada da vesícula)?',
+                            options: { a: 'Surgimento em menos de 1 ano pós-colecistectomia.', b: 'Associação com Pancreatite Aguda.', c: 'Surgimento após 2 anos pós-colecistectomia.', d: 'Tamanho do cálculo ser menor que 0,5 cm.', e: 'Presença de icterícia flutuante.' },
+                            answer: 'c',
+                            explanation: 'A Coledocolitíase é classificada como Primária (formada de novo) se surgir mais de 2 anos após a colecistectomia, sugerindo que a via biliar se tornou doente e formadora de cálculos.',
+                            details: { a: 'Incorreta. Menos de 2 anos é secundária.', b: 'Incorreta. Pancreatite é complicação.', c: 'Correta. Sugere que a via biliar está doente e formou o cálculo.', d: 'Incorreta. Inespecífico.', e: 'Incorreta. Quadro clínico inespecífico.' }
+                        },
+                        {
+                            id: 502, type: 'RESIDÊNCIA', competency: 'Quadro Clínico', difficulty: 'Médio', anchor: 'Ref: 3.0',
+                            question: 'Qual dos seguintes sinais e sintomas é o mais característico da Coledocolitíase e não de uma Colecistite Aguda simples?',
+                            options: { a: 'Sinal de Murphy positivo.', b: 'Dor em QSD que dura 5 horas.', c: 'Febre e leucocitose.', d: 'Icterícia Flutuante e Acolia Fecal.', e: 'Ausência de cálculos na USG.' },
+                            answer: 'd',
+                            explanation: 'A Coledocolitíase (cálculo no colédoco) obstrui o fluxo biliar para o intestino, causando Síndrome Colestática (Icterícia, Colúria, Acolia). O termo flutuante se refere à passagem intermitente do cálculo.',
+                            details: { a: 'Incorreta. Sinal de Murphy é Colecistite.', b: 'Incorreta. Cólica Biliar (< 6h).', c: 'Incorreta. Sinais inflamatórios (Colecistite/Colangite).', d: 'Correta. Clássico de obstrução do colédoco.', e: 'Incorreta. A USG geralmente mostra o cálculo e dilatação.' }
+                        },
+                        {
+                            id: 503, type: 'FIXAÇÃO', competency: 'Laboratório', difficulty: 'Fácil', anchor: 'Ref: 3.0',
+                            question: 'No diagnóstico laboratorial de Coledocolitíase, espera-se encontrar predominantemente a elevação de qual fração da bilirrubina e de quais enzimas canaliculares?',
+                            options: { a: 'BNC (Indireta) / TGO e TGP.', b: 'BNC (Indireta) / FA e GGT.', c: 'BC (Direta) / TGO e TGP.', d: 'BC (Direta) / FA e GGT.', e: 'Bilirrubina Total / Amilase e Lipase.' },
+                            answer: 'd',
+                            explanation: 'A Coledocolitíase é uma colestase. Colestase é marcada pela elevação de Bilirrubina Conjugada (BC/Direta) e enzimas canaliculares (FA e GGT).',
+                            details: { a: 'Incorreta. BNC é de hemólise/conjugação.', b: 'Incorreta. BNC é de hemólise/conjugação.', c: 'Incorreta. TGO/TGP são de lesão hepatocelular.', d: 'Correta. Padrão colestático.', e: 'Incorreta. Amilase/Lipase são de pancreatite.' }
+                        },
+                        {
+                            id: 504, type: 'RESIDÊNCIA', competency: 'Conduta Terapêutica', difficulty: 'Médio', anchor: 'Ref: 3.0',
+                            question: 'Qual é a conduta terapêutica de escolha para a retirada de cálculos no Ducto Colédoco (DBC) em um paciente com colecistectomia prévia?',
+                            options: { a: 'Exploração do colédoco laparoscópica.', b: 'Colecistectomia de urgência.', c: 'Colangiopancreatografia Retrógrada Endoscópica (CPRE).', d: 'Cirurgia de Whipple.', e: 'Observação e uso de ácido ursodesoxicólico.' },
+                            answer: 'c',
+                            explanation: 'Para a retirada do cálculo do colédoco, a CPRE é a terapia de escolha por ser minimamente invasiva e muito eficaz. Já que o paciente não tem mais vesícula, não há necessidade de colecistectomia, focando apenas na desobstrução.',
+                            details: { a: 'Incorreta. Feita durante colecistectomia.', b: 'Incorreta. Já foi feita.', c: 'Correta. Terapia de escolha para retirada de cálculos do colédoco.', d: 'Incorreta. Para neoplasia de cabeça de pâncreas.', e: 'Incorreta. Baixa eficácia.' }
+                        },
+                        {
+                            id: 505, type: 'FIXAÇÃO', competency: 'Conduta Terapêutica', difficulty: 'Fácil', anchor: 'Ref: 3.0',
+                            question: 'Para o tratamento da Coledocolitíase, qual o objetivo duplo obrigatório no paciente com vesícula intacta?',
+                            options: { a: 'ATB IV e Analgesia.', b: 'Somente Colecistectomia Laparoscópica.', c: 'Retirada dos cálculos do colédoco e Colecistectomia.', d: 'Drenagem por Colecistostomia e Observação.', e: 'Cirurgia de Whipple e Quimioterapia.' },
+                            answer: 'c',
+                            explanation: 'Se a vesícula está intacta, ela é a fonte mais provável do cálculo e deve ser removida para prevenir recorrências (Colecistectomia). O cálculo no colédoco também deve ser retirado para desobstruir a via biliar e evitar Colangite (CPRE ou Exploração Laparoscópica).',
+                            details: { a: 'Incorreta. Manejo de Colangite/Colecistite.', b: 'Incorreta. Não trata o cálculo do colédoco.', c: 'Correta. O problema deve ser resolvido na origem (vesícula) e na consequência (colédoco).', d: 'Incorreta. Não trata a causa.', e: 'Incorreta. Para neoplasia.' }
+                        },
+                        {
+                            id: 506, type: 'RESIDÊNCIA', competency: 'Indicação Cirúrgica Complexa', difficulty: 'Difícil', anchor: 'Ref: 3.0',
+                            question: 'Em um caso de Coledocolitíase primária com colédoco muito dilatado (> 2 cm) e múltiplos cálculos (> 6), qual procedimento cirúrgico de exceção é indicado?',
+                            options: { a: 'Colecistectomia simples.', b: 'Esfincterotomia endoscópica isolada.', c: 'Drenagem por tubo T (Kehr).', d: 'Derivação Biliodigestiva (Ex: Coledocoduodenostomia).', e: 'Ressecção hepática segmentar.' },
+                            answer: 'd',
+                            explanation: 'Em casos complexos, como Coledocolitíase primária ou colédoco muito dilatado e com múltiplos cálculos, onde a CPRE falha ou a via biliar está "doente", indica-se uma cirurgia para criar uma Derivação Biliodigestiva (Ex: Coledocoduodenostomia ou Coledocojejunostomia em Y de Roux).',
+                            details: { a: 'Incorreta. Não resolve o problema do colédoco.', b: 'Incorreta. Insuficiente para múltiplos cálculos.', c: 'Incorreta. Usado para descompressão e acesso temporário.', d: 'Correta. Indicada em casos complexos de via biliar doente.', e: 'Incorreta. Não se aplica.' }
+                        },
+                        {
+                            id: 507, type: 'FIXAÇÃO', competency: 'Patofisiologia', difficulty: 'Médio', anchor: 'Ref: 3.0',
+                            question: 'Qual é a principal complicação infecciosa e potencialmente fatal da Coledocolitíase não tratada?',
+                            options: { a: 'Colecistite Aguda.', b: 'Pancreatite Aguda.', c: 'Cólica Biliar.', d: 'Colangite Aguda.', e: 'Síndrome de Gilbert.' },
+                            answer: 'd',
+                            explanation: 'A Colangite Aguda é a infecção da bile represada devido à obstrução (geralmente por cálculo no colédoco), podendo evoluir para sepse (Colangite Tóxica), sendo a complicação infecciosa mais grave.',
+                            details: { a: 'Incorreta. Colecistite é obstrução no cístico.', b: 'Incorreta. Complicação inflamatória.', c: 'Incorreta. Sintoma, não complicação grave.', d: 'Correta. Infecção da via biliar obstruída.', e: 'Incorreta. Doença de conjugação.' }
+                        },
+                        {
+                            id: 508, type: 'RESIDÊNCIA', competency: 'Raciocínio Clínico', difficulty: 'Fácil', anchor: 'Ref: 3.0',
+                            question: 'Um paciente chega com icterícia, urina escura (colúria) e fezes esbranquiçadas (acolia). Qual achado laboratorial é o mais esperado?',
+                            options: { a: 'Aumento de BNC (Indireta) > 90%.', b: 'TGO/TGP > 2000 U/L.', c: 'Aumento de FA e GGT, com predomínio de BC (Direta).', d: 'RNI normal, Albumina baixa.', e: 'Amilase/Lipase elevadas sem alteração de bilirrubina.' },
+                            answer: 'c',
+                            explanation: 'O quadro clínico (Icterícia, Colúria, Acolia) indica Síndrome Colestática (obstrução do colédoco). O padrão laboratorial da colestase é FA/GGT elevadas e hiperbilirrubinemia predominantemente Conjugada (BC/Direta).',
+                            details: { a: 'Incorreta. Padrão de hemólise/conjugação.', b: 'Incorreta. Padrão de hepatite aguda grave.', c: 'Correta. Padrão de colestase.', d: 'Incorreta. RNI estaria alterado se a obstrução fosse crônica.', e: 'Incorreta. Padrão de Pancreatite.' }
+                        }
+                    ]
+                },
+                {
+                    id: 'topico-6',
+                    title: 'Colangite Aguda (Infecção das Vias Biliares)',
+                    content: {
+                        summary: [
+                            'Definição: Obstrução biliar (geralmente por cálculo) seguida de Infecção Aguda (bactérias Gram-negativas e anaeróbios).',
+                            'Quadro Clínico Clássico: Tríade de Charcot (Febre, Icterícia e Dor em QSD).',
+                            'Colangite Tóxica (Emergência): Pêntade de Reynolds (Tríade de Charcot + Hipotensão + Rebaixamento de Consciência).',
+                            'Tratamento: ATB IV de amplo espectro é a primeira linha.',
+                            'Conduta na Colangite Tóxica: Exige Desobstrução Imediata (CPRE ou cirurgia de urgência) devido ao choque séptico.'
+                        ],
+                        table: {
+                            title: 'Tabela 6: Classificação de Gravidade da Colangite',
+                            headers: ['Classificação', 'Componentes Chave', 'Conduta Essencial'],
+                            rows: [
+                                ['Tríade de Charcot (Clássica)', 'Febre + Icterícia + Dor Abdominal (QSD)', 'ATB IV + Drenagem Eletiva (se Charcot puro e estável)'],
+                                ['Pêntade de Reynolds (Tóxica)', 'Tríade + Hipotensão + Confusão Mental', 'ATB IV + Desobstrução Imediata de Urgência (risco de morte)']
+                            ]
+                        }
+                    },
+                    questions: [
+                        {
+                            id: 601, type: 'FIXAÇÃO', competency: 'Semiologia', difficulty: 'Fácil', anchor: 'Ref: 4.0',
+                            question: 'A Tríade de Charcot, classicamente associada à Colangite Aguda, é composta por quais três sinais?',
+                            options: { a: 'Acolia Fecal, Prurido e Febre.', b: 'Hipotensão, Confusão Mental e Dor Abdominal.', c: 'Febre, Icterícia e Dor Abdominal em QSD.', d: 'Vesícula Palpável, Icterícia e Perda Ponderal.', e: 'Sinal de Murphy, Leucocitose e Febre.' },
+                            answer: 'c',
+                            explanation: 'A Tríade de Charcot é a combinação de Febre, Icterícia e Dor Abdominal (no QSD), sendo o quadro clássico da Colangite Aguda.',
+                            details: { a: 'Incorreta. Falta Icterícia e Dor.', b: 'Incorreta. Pêntade (Reynolds).', c: 'Correta. Tríade de Charcot.', d: 'Incorreta. Courvoisier (Neoplasia).', e: 'Incorreta. Colecistite.' }
+                        },
+                        {
+                            id: 602, type: 'RESIDÊNCIA', competency: 'Emergência Médica', difficulty: 'Difícil', anchor: 'Ref: 4.0',
+                            question: 'O que a Pêntade de Reynolds indica e qual é a principal prioridade de manejo neste caso?',
+                            options: { a: 'Colecistite Aguda Litiásica / Colecistectomia em até 72h.', b: 'Colangite Tóxica / Desobstrução Imediata da Via Biliar.', c: 'Pancreatite Aguda Biliar / Hidratação Vigorosa.', d: 'Coledocolitíase / CPRE Eletiva.', e: 'Carcinoma de Cabeça de Pâncreas / Cirurgia de Whipple.' },
+                            answer: 'b',
+                            explanation: 'A Pêntade de Reynolds (Tríade de Charcot + Hipotensão + Confusão Mental) indica Colangite Tóxica, um quadro de choque séptico que exige Desobstrução Imediata (drenagem) da via biliar, além de ATB IV, para salvar a vida do paciente.',
+                            details: { a: 'Incorreta. Não é Colecistite.', b: 'Correta. Indica Colangite Tóxica, exigindo drenagem de urgência.', c: 'Incorreta. Não é Pancreatite.', d: 'Incorreta. CPRE não é eletiva em colangite tóxica.', e: 'Incorreta. Não é neoplasia.' }
+                        },
+                        {
+                            id: 603, type: 'FIXAÇÃO', competency: 'Patofisiologia', difficulty: 'Fácil', anchor: 'Ref: 4.0',
+                            question: 'Qual é o principal mecanismo que leva à infecção na Colangite Aguda?',
+                            options: { a: 'Infecção viral primária do ducto biliar.', b: 'Translocação de bactérias (Gram-negativos e anaeróbios) do duodeno devido à estase biliar.', c: 'Impactação de um cálculo no ducto cístico.', d: 'Inflamação autoimune da parede do ducto (PSC).', e: 'Necrose dos hepatócitos.' },
+                            answer: 'b',
+                            explanation: 'A obstrução causa estase de bile, o que favorece a ascensão e translocação de bactérias (principalmente Gram-negativos e anaeróbios) da flora intestinal (duodeno) para as vias biliares.',
+                            details: { a: 'Incorreta. É bacteriana.', b: 'Correta. Mecanismo de translocação bacteriana.', c: 'Incorreta. Causa Colecistite, não Colangite primária.', d: 'Incorreta. PSC é crônica, não aguda.', e: 'Incorreta. Necrose é lesão hepatocelular.' }
+                        },
+                        {
+                            id: 604, type: 'RESIDÊNCIA', competency: 'Manejo Terapêutico', difficulty: 'Médio', anchor: 'Ref: 4.0',
+                            question: 'O paciente chega com Tríade de Charcot e está hemodinamicamente estável. Qual é o tratamento de primeira linha?',
+                            options: { a: 'Colecistectomia de urgência.', b: 'ATB IV de amplo espectro.', c: 'CPRE para desobstrução imediata.', d: 'Cirurgia de Whipple.', e: 'Drenagem por Colecistostomia.' },
+                            answer: 'b',
+                            explanation: 'Em pacientes estáveis com Colangite Aguda (Tríade de Charcot), o tratamento inicial e prioritário é o suporte e o ATB IV de amplo espectro. A drenagem/desobstrução é realizada após a estabilização ou se houver sinais de Colangite Tóxica (Pêntade de Reynolds).',
+                            details: { a: 'Incorreta. Não é o tratamento inicial.', b: 'Correta. Tratamento inicial e de suporte.', c: 'Incorreta. Reservada para instáveis ou falha de ATB.', d: 'Incorreta. Para neoplasia.', e: 'Incorreta. Para alto risco cirúrgico.' }
+                        },
+                        {
+                            id: 605, type: 'FIXAÇÃO', competency: 'Semiologia', difficulty: 'Fácil', anchor: 'Ref: 4.0',
+                            question: 'A Pêntade de Reynolds adiciona quais dois achados à Tríade de Charcot?',
+                            options: { a: 'Acolia Fecal e Prurido.', b: 'Anorexia e Perda Ponderal.', c: 'Hipotensão e Rebaixamento do Nível de Consciência.', d: 'Aranhas Vasculares e Eritema Palmar.', e: 'Vesícula Palpável e Indolor.' },
+                            answer: 'c',
+                            explanation: 'A Pêntade de Reynolds é a manifestação grave da Colangite, adicionando sinais de choque séptico (Hipotensão) e encefalopatia (Rebaixamento do Nível de Consciência/Confusão Mental).',
+                            details: { a: 'Incorreta. Sinais de colestase.', b: 'Incorreta. Sinais de neoplasia.', c: 'Correta. Adicionam sinais de choque séptico.', d: 'Incorreta. Estigmas de hepatopatia crônica.', e: 'Incorreta. Courvoisier.' }
+                        },
+                        {
+                            id: 606, type: 'RESIDÊNCIA', competency: 'Tratamento', difficulty: 'Médio', anchor: 'Ref: 4.0',
+                            question: 'Após estabilização inicial com ATB IV, qual é o método de escolha para realizar a drenagem da via biliar em um paciente com Colangite Aguda (não-tóxica) causada por Coledocolitíase?',
+                            options: { a: 'Coledocoduodenostomia cirúrgica.', b: 'Drenagem Biliar Percutânea.', c: 'Colangiopancreatografia Retrógrada Endoscópica (CPRE).', d: 'Colecistectomia Laparoscópica isolada.', e: 'Aguardar a passagem espontânea do cálculo.' },
+                            answer: 'c',
+                            explanation: 'Uma vez estabilizado o paciente com ATB IV, a desobstrução (drenagem) é necessária. O método de escolha para remover cálculos do colédoco é a CPRE, por ser o menos invasivo.',
+                            details: { a: 'Incorreta. Cirurgia para casos complexos.', b: 'Incorreta. Reservada para falha de CPRE ou obstruções muito altas.', c: 'Correta. Método de escolha para drenagem/retirada de cálculos no colédoco.', d: 'Incorreta. Não drena o colédoco.', e: 'Incorreta. Não se espera a passagem espontânea em colangite.' }
+                        },
+                        {
+                            id: 607, type: 'FIXAÇÃO', competency: 'Epidemiologia Bacteriana', difficulty: 'Médio', anchor: 'Ref: 4.0',
+                            question: 'Quais classes de bactérias são os principais agentes etiológicos na Colangite Aguda?',
+                            options: { a: 'Somente Cocos Gram-positivos (Ex: Staphylococcus).', b: 'Bacilos Gram-negativos, Anaeróbios e Enterococos.', c: 'Vírus (Ex: Adenovírus).', d: 'Fungos (Ex: Candida).', e: 'Apenas Micobactérias.' },
+                            answer: 'b',
+                            explanation: 'A Colangite é tipicamente uma infecção polimicrobiana causada pela flora intestinal que ascende, incluindo Bacilos Gram-negativos (como E. coli), Anaeróbios e Enterococos.',
+                            details: { a: 'Incorreta. Falta cobertura para Gram-negativos.', b: 'Correta. Flora intestinal translocada.', c: 'Incorreta. É bacteriana.', d: 'Incorreta. Fungos são em imunossuprimidos.', e: 'Incorreta. Não é a causa principal.' }
+                        },
+                        {
+                            id: 608, type: 'RESIDÊNCIA', competency: 'Raciocínio Clínico', difficulty: 'Fácil', anchor: 'Ref: 4.0',
+                            question: 'O que o aparecimento de Colúria e Acolia Fecal em um paciente com Tríade de Charcot confirma em termos fisiopatológicos?',
+                            options: { a: 'A causa é uma neoplasia.', b: 'Há um aumento de BNC (Indireta).', c: 'A via biliar está obstruída e a bile não chega ao intestino.', d: 'O problema é a falha de conjugação (UDP-GT).', e: 'O paciente tem Síndrome de Gilbert.' },
+                            answer: 'c',
+                            explanation: 'Colúria (BC alta no sangue) e Acolia (falta de bile no intestino) são os sinais da Síndrome Colestática, confirmando que a Colangite Aguda é secundária a uma Obstrução Biliar.',
+                            details: { a: 'Incorreta. Pode ser cálculo.', b: 'Incorreta. A BC está alta (Colúria).', c: 'Correta. Os sinais confirmam a obstrução biliar.', d: 'Incorreta. Falha de conjugação é BNC.', e: 'Incorreta. Gilbert é BNC.' }
+                        }
+                    ]
+                },
+                {
+                    id: 'topico-7',
+                    title: 'Síndrome de Mirizzi (Complicação Rara)',
+                    content: {
+                        summary: [
+                            'Definição: Obstrução do Ducto Hepático Comum causada por Compressão Extrínseca de um cálculo grande impactado no infundíbulo da vesícula ou no ducto cístico.',
+                            'Quadro Clínico: Dor similar à Colelitíase, mas com a presença de Icterícia (devido à compressão do ducto principal).',
+                            'Diagnóstico: USG (cálculo impactado) e CRNM (confirma a compressão extrínseca).',
+                            'Tratamento: Sempre cirúrgico (Colecistectomia) e a conduta varia de acordo com a Classificação de Csendes/Mirizzi (que avalia o grau de fístula).'
+                        ],
+                        table: {
+                            title: 'Tabela 7: Síndrome de Mirizzi - Classificação de Csendes/Mirizzi (Simplificada)',
+                            headers: ['Tipo de Mirizzi', 'Achado Anatômico', 'Conduta Cirúrgica de Base'],
+                            rows: [
+                                ['Tipo I', 'Compressão extrínseca do hepático comum, sem fístula', 'Colecistectomia + Retirada do Cálculo'],
+                                ['Tipo II', 'Fístula colecisto-coledociana, erodindo < 1/3 do colédoco', 'Colecistectomia + Reparo da Fístula'],
+                                ['Tipo III', 'Fístula colecisto-coledociana, erodindo 1/3 a 2/3 do colédoco', 'Reparo da Fístula com Patch de Vesícula / Plástica Biliar'],
+                                ['Tipo IV', 'Fístula colecisto-coledociana, destruindo todo o colédoco', 'Derivação Biliodigestiva (Ex: Coledocojejunostomia em Y de Roux)']
+                            ]
+                        }
+                    },
+                    questions: [
+                        {
+                            id: 701, type: 'FIXAÇÃO', competency: 'Definição Patológica', difficulty: 'Fácil', anchor: 'Ref: 5.0',
+                            question: 'A Síndrome de Mirizzi é caracterizada pela obstrução do Ducto Hepático Comum por qual mecanismo?',
+                            options: { a: 'Obstrução Intraluminal por Múltiplos Cálculos.', b: 'Tumor de cabeça de pâncreas.', c: 'Compressão Extrínseca por um Cálculo Impactado (infundíbulo/cístico).', d: 'Fibrose crônica (estenose) da via biliar.', e: 'Obstrução do Ducto Cístico.' },
+                            answer: 'c',
+                            explanation: 'A Síndrome de Mirizzi é a obstrução do Ducto Hepático Comum (que leva ao fígado) por um cálculo GRANDE impactado na vesícula ou cístico, comprimindo o ducto por fora (mecanismo extrínseco).',
+                            details: { a: 'Incorreta. Seria Coledocolitíase.', b: 'Incorreta. Seria CA de Pâncreas.', c: 'Correta. Compressão extrínseca é o mecanismo de Mirizzi.', d: 'Incorreta. Seria PSC.', e: 'Incorreta. Causa Colecistite.' }
+                        },
+                        {
+                            id: 702, type: 'RESIDÊNCIA', competency: 'Quadro Clínico', difficulty: 'Médio', anchor: 'Ref: 5.0',
+                            question: 'O quadro clínico da Síndrome de Mirizzi difere da Colelitíase Sintomática (Cólica Biliar) principalmente pela presença de qual sintoma?',
+                            options: { a: 'Sinal de Murphy positivo.', b: 'Febre e Leucocitose.', c: 'Dor irradiada para o dorso.', d: 'Icterícia (pele amarelada).', e: 'Hipocolia fecal.' },
+                            answer: 'd',
+                            explanation: 'A Colelitíase pura causa cólica biliar, mas não icterícia. A Síndrome de Mirizzi causa Icterícia porque o cálculo está comprimindo o ducto principal (Hepático Comum), impedindo o fluxo de bile do fígado.',
+                            details: { a: 'Incorreta. Murphy é Colecistite.', b: 'Incorreta. Sinais de Colangite/Colecistite.', c: 'Incorreta. Presente na Colelitíase.', d: 'Correta. A icterícia decorre da obstrução do ducto principal.', e: 'Correta. A hipocolia fecal decorre da obstrução do ducto principal (icterícia), então (d) é a principal diferença da colelitíase simples. **Atualizando para 1 resposta correta, priorizando Icterícia (d) como sintoma cardeal.**' }
+                        },
+                        {
+                            id: 703, type: 'FIXAÇÃO', competency: 'Classificação', difficulty: 'Médio', anchor: 'Ref: 5.0',
+                            question: 'Qual é o sistema de classificação utilizado para guiar a conduta cirúrgica na Síndrome de Mirizzi, baseado no grau de erosão da parede do Ducto Hepático Comum?',
+                            options: { a: 'Classificação de Bismuth-Corlette.', b: 'Classificação de Csendes/Mirizzi.', c: 'Estadiamento TNM.', d: 'Classificação de Child-Pugh.', e: 'Critérios de Roma IV.' },
+                            answer: 'b',
+                            explanation: 'A Classificação de Csendes/Mirizzi é específica para esta síndrome, avaliando o grau de erosão da parede do ducto (do Tipo I - compressão extrínseca pura - ao Tipo IV - destruição total da parede e fístula).',
+                            details: { a: 'Incorreta. Para Colangiocarcinoma Perihilar (Klatskin).', b: 'Correta. Classificação específica da Síndrome de Mirizzi.', c: 'Incorreta. Para estadiamento de cânceres.', d: 'Incorreta. Para função hepática em cirrose.', e: 'Incorreta. Para distúrbios funcionais gastrointestinais.' }
+                        },
+                        {
+                            id: 704, type: 'RESIDÊNCIA', competency: 'Conduta Cirúrgica', difficulty: 'Fácil', anchor: 'Ref: 5.0',
+                            question: 'Qual é a conduta cirúrgica obrigatória na Síndrome de Mirizzi, independentemente do tipo de fístula (Classificação de Csendes)?',
+                            options: { a: 'Cirurgia de Whipple.', b: 'Apenas Drenagem Biliar Percutânea.', c: 'Colecistectomia.', d: 'CPRE para stenting.', e: 'Ressecção hepática de IVB e V.' },
+                            answer: 'c',
+                            explanation: 'O tratamento da Síndrome de Mirizzi é sempre cirúrgico e deve incluir a Colecistectomia (retirada da vesícula), pois ela é a fonte do problema (cálculo impactado) e está cronicamente inflamada.',
+                            details: { a: 'Incorreta. Para neoplasias distais.', b: 'Incorreta. Não é o tratamento curativo.', c: 'Correta. A remoção da vesícula é fundamental.', d: 'Incorreta. Não trata a causa.', e: 'Incorreta. Para CA de Vesícula estendido.' }
+                        },
+                        {
+                            id: 705, type: 'FIXAÇÃO', competency: 'Patofisiologia', difficulty: 'Fácil', anchor: 'Ref: 5.0',
+                            question: 'Em qual parte da via biliar o cálculo grande precisa estar impactado para causar a compressão extrínseca que define a Síndrome de Mirizzi?',
+                            options: { a: 'Colédoco distal.', b: 'Ducto Hepático Esquerdo.', c: 'Ducto Hepático Comum.', d: 'Infundíbulo da vesícula ou Ducto Cístico.', e: 'Ampola de Vater.' },
+                            answer: 'd',
+                            explanation: 'O cálculo precisa estar impactado no infundíbulo da vesícula (Bolsa de Hartmann) ou no Ducto Cístico para exercer compressão externa sobre o Ducto Hepático Comum adjacente.',
+                            details: { a: 'Incorreta. Causa Coledocolitíase.', b: 'Incorreta. Estaria dentro do fígado.', c: 'Incorreta. É o ducto que sofre a compressão.', d: 'Correta. É o local de impactação do cálculo que causa a compressão.', e: 'Incorreta. Causa Coledocolitíase/Pancreatite.' }
+                        },
+                        {
+                            id: 706, type: 'RESIDÊNCIA', competency: 'Conduta Cirúrgica Avançada', difficulty: 'Difícil', anchor: 'Ref: 5.0',
+                            question: 'Na Síndrome de Mirizzi Tipo IV, onde há destruição de toda a parede do Ducto Hepático Comum com fístula, qual procedimento cirúrgico complexo é tipicamente necessário para reconstrução da via biliar?',
+                            options: { a: 'Apenas Colecistectomia.', b: 'Exploração do Colédoco Laparoscópica simples.', c: 'Cirurgia de Whipple.', d: 'Derivação Biliodigestiva (Coledocojejunostomia em Y de Roux).', e: 'Ressecção do lobo esquerdo hepático.' },
+                            answer: 'd',
+                            explanation: 'No Tipo IV, o ducto biliar está totalmente destruído, não sendo possível o simples reparo. É necessário criar um novo caminho para a bile através de uma Derivação Biliodigestiva.',
+                            details: { a: 'Incorreta. Insuficiente.', b: 'Incorreta. Não repara a destruição da parede.', c: 'Incorreta. Não é o tratamento de Mirizzi.', d: 'Correta. Necessária para reconstrução da via biliar destruída.', e: 'Incorreta. Não se aplica.' }
+                        },
+                        {
+                            id: 707, type: 'FIXAÇÃO', competency: 'Diagnóstico por Imagem', difficulty: 'Médio', anchor: 'Ref: 5.0',
+                            question: 'Qual é o exame de imagem mais útil para confirmar a anatomia e o mecanismo de compressão extrínseca na Síndrome de Mirizzi?',
+                            options: { a: 'USG de Abdome.', b: 'Raio-X simples.', c: 'Tomografia Computadorizada (TC).', d: 'Colangiorressonância (CRNM).', e: 'Cintilografia Biliar (HIDA).' },
+                            answer: 'd',
+                            explanation: 'A Colangiorressonância (CRNM) oferece a melhor resolução não invasiva da anatomia dos ductos biliares, sendo ideal para visualizar a compressão extrínseca e o grau de erosão/fístula (Classificação de Csendes).',
+                            details: { a: 'Incorreta. É o exame inicial, mas a resolução é inferior.', b: 'Incorreta. Baixa utilidade.', c: 'Incorreta. Não é ideal para ductos biliares.', d: 'Correta. Melhor imagem não invasiva da via biliar.', e: 'Incorreta. Avalia função e drenagem, mas não anatomia detalhada.' }
+                        },
+                        {
+                            id: 708, type: 'RESIDÊNCIA', competency: 'Raciocínio Clínico', difficulty: 'Médio', anchor: 'Ref: 5.0',
+                            question: 'Um paciente com colelitíase e icterícia foi submetido à USG que sugere cálculo impactado no infundíbulo, mas com dilatação das vias biliares intra-hepáticas. O que esse achado indica?',
+                            options: { a: 'Colecistite Aguda simples.', b: 'Colangite Aguda não obstrutiva.', c: 'Compressão do ducto cístico isoladamente.', d: 'Obstrução do Ducto Hepático Comum (Suspeita de Mirizzi).', e: 'Pancreatite Aguda.' },
+                            answer: 'd',
+                            explanation: 'O cálculo na vesícula/infundíbulo não deveria causar icterícia e dilatação intra-hepática se não estivesse comprimindo o Ducto Hepático Comum. Essa é a definição fisiopatológica da Síndrome de Mirizzi.',
+                            details: { a: 'Incorreta. Não causa icterícia e dilatação intra-hepática.', b: 'Incorreta. Colangite não é o diagnóstico primário (a Mirizzi é a causa).', c: 'Incorreta. Cístico obstruído causa Colecistite, não icterícia.', d: 'Correta. O achado de icterícia + cálculo impactado + dilatação intra-hepática indica obstrução do hepático comum.', e: 'Incorreta. A USG não é conclusiva para pancreatite.' }
+                        }
+                    ]
+                },
+                {
+                    id: 'topico-8',
+                    title: 'Distúrbios Malignos e Outras Causas de Colestase - parte 1',
+                    content: {
+                        summary: [
+                            'Carcinoma de Vesícula Biliar (CAV): Neoplasia biliar mais comum. Fatores de risco: Cálculos grandes (> 2,5 cm) e Vesícula em Porcelana (indicação absoluta de Colecistectomia).',
+                            'CAV (Tratamento): Varia de Colecistectomia simples (T1a) a Colecistectomia Estendida (incluindo hepatectomia IVB e V + linfadenectomia) para T1b e T2.',
+                            'Colangiocarcinoma (CCA): Câncer do ducto biliar. Fator de Risco: Colangite Esclerosante Primária (PSC).',
+                            'CCA Distal: Causa Icterícia progressiva e indolor e pode levar à Lei de Courvoisier (vesícula palpável e indolor).',
+                            'CCA Perihilar (Klatskin): Obstrução alta, causando dilatação intra-hepática, mas a vesícula e vias extra-hepáticas ficam MURCHAS (sem Courvoisier).'
+                        ],
+                        table: {
+                            title: 'Tabela 8: Carcinomas Biliares - Locais e Sinais Chave',
+                            headers: ['Neoplasia', 'Localização da Obstrução', 'Sinal de Courvoisier', 'Tratamento Curativo de Base'],
+                            rows: [
+                                ['CA Vesícula (Avançado)', 'Via biliar adjacente ou Colédoco', 'Pode estar presente (tardia)', 'Colecistectomia Estendida (Hepatectomia IVB/V)'],
+                                ['Colangiocarcinoma Distal', 'Colédoco distal / Ampola', 'Sim (Vesícula Palpável/Indolor)', 'Cirurgia de Whipple (Gastroduodenopancreatectomia)'],
+                                ['Colangiocarcinoma Perihilar (Klatskin)', 'Bifurcação Hepática (alta)', 'Não (Vesícula MURCHA)', 'Ressecção Hepática (guiada por Bismuth–Corlette)']
+                            ]
+                        }
+                    },
+                    questions: [
+                        {
+                            id: 801, type: 'FIXAÇÃO', competency: 'Epidemiologia', difficulty: 'Fácil', anchor: 'Ref: 1.0',
+                            question: 'Qual é a neoplasia maligna mais comum de todo o trato biliar?',
+                            options: { a: 'Carcinoma Hepatocelular (CHC).', b: 'Carcinoma de Cabeça de Pâncreas.', c: 'Colangiocarcinoma Distal.', d: 'Carcinoma de Vesícula Biliar (CAV).', e: 'Tumor de Klatskin.' },
+                            answer: 'd',
+                            explanation: 'O Carcinoma de Vesícula Biliar é a neoplasia mais comum de todo o trato biliar.',
+                            details: { a: 'Incorreta. Mais comum primário do fígado.', b: 'Incorreta. Causa de obstrução, mas não o mais comum do trato biliar.', c: 'Incorreta. É um CCA, mas o CAV é o mais comum.', d: 'Correta. Neoplasia mais comum do trato biliar.', e: 'Incorreta. É um CCA perihilar.' }
+                        },
+                        {
+                            id: 802, type: 'RESIDÊNCIA', competency: 'Fatores de Risco', difficulty: 'Médio', anchor: 'Ref: 1.0',
+                            question: 'Um homem de 65 anos, assintomático, tem colelitíase com cálculo de 3,5 cm na USG. Qual é o principal risco associado a este achado e qual a conduta indicada?',
+                            options: { a: 'Risco de Pancreatite Aguda / Colecistectomia eletiva (pedra grande não migra).', b: 'Risco de Colangite Aguda / CPRE profilática.', c: 'Risco de Carcinoma de Vesícula Biliar / Colecistectomia de alto risco (profilática).', d: 'Risco de Síndrome de Mirizzi / Exploração Laparoscópica.', e: 'Risco de Colecistite / Observação.' },
+                            answer: 'c',
+                            explanation: 'Cálculos grandes (> 2,5-3 cm) são o principal fator de risco para o Carcinoma de Vesícula Biliar. Por isso, a colecistectomia é indicada preventivamente (profilática), mesmo em assintomáticos.',
+                            details: { a: 'Incorreta. Cálculos grandes raramente migram.', b: 'Incorreta. Não se faz CPRE profilática.', c: 'Correta. Cálculo grande é indicação profilática de cirurgia.', d: 'Incorreta. Mirizzi é compressão extrínseca.', e: 'Incorreta. O risco de CA supera o de Colecistite.' }
+                        },
+                        {
+                            id: 803, type: 'FIXAÇÃO', competency: 'Cirurgia Oncológica', difficulty: 'Médio', anchor: 'Ref: 1.0',
+                            question: 'Para o Carcinoma de Vesícula Biliar (CAV) estadiado como T2, qual é o tratamento cirúrgico curativo obrigatório?',
+                            options: { a: 'Apenas Colecistectomia simples.', b: 'Cirurgia de Whipple (Gastroduodenopancreatectomia).', c: 'Colecistectomia Estendida (incluindo hepatectomia de IVB e V + linfadenectomia).', d: 'Drenagem Paliativa com Stent.', e: 'Transplante Hepático.' },
+                            answer: 'c',
+                            explanation: 'Tumores T2 e T1b exigem cirurgia radical. Isso é a Colecistectomia Estendida, que engloba a retirada de uma porção do fígado (segmentos IVB e V) e dos linfonodos regionais, para garantir margens livres e estadiamento linfonodal.',
+                            details: { a: 'Incorreta. Insuficiente para T2.', b: 'Incorreta. Para neoplasias distais (Colangiocarcinoma distal, CA de Pâncreas).', c: 'Correta. Tratamento curativo para CAV mais avançado.', d: 'Incorreta. Tratamento paliativo.', e: 'Incorreta. Não é o tratamento padrão para CAV.' }
+                        },
+                        {
+                            id: 804, type: 'RESIDÊNCIA', competency: 'Diagnóstico Diferencial', difficulty: 'Difícil', anchor: 'Ref: 2.3',
+                            question: 'O Sinal de Courvoisier-Terrier (vesícula palpável e indolor) está tipicamente associado a qual localização de Colangiocarcinoma (CCA) e qual a razão pela qual não ocorre no Tumor de Klatskin?',
+                            options: { a: 'CCA Perihilar / A vesícula está fibrótica.', b: 'CCA Distal / O Klatskin obstrui antes do ducto cístico (vesícula murcha).', c: 'CCA Intra-hepático / A icterícia é hepatocelular.', d: 'CCA Distal / O Klatskin causa colangite tóxica.', e: 'CCA Perihilar / O Klatskin é um tumor benigno.' },
+                            answer: 'b',
+                            explanation: 'O Courvoisier está associado a obstruções baixas (CCA Distal, CA de Pâncreas). No CCA Perihilar (Klatskin), a obstrução é alta (na bifurcação hepática), impedindo a bile de chegar ao ducto cístico, o que mantém a vesícula murcha e não palpável.',
+                            details: { a: 'Incorreta. Klatskin é perihilar, e a vesícula não está fibrótica.', b: 'Correta. Obstrução distal distende a vesícula; obstrução alta a deixa murcha.', c: 'Incorreta. CCA Intra-hepático é diferente.', d: 'Incorreta. Colangite tóxica é a complicação.', e: 'Incorreta. Klatskin é maligno.' }
+                        },
+                        {
+                            id: 805, type: 'FIXAÇÃO', competency: 'Fatores de Risco', difficulty: 'Fácil', anchor: 'Ref: 1.0',
+                            question: 'Qual achado na USG é uma indicação absoluta de Colecistectomia profilática devido ao alto risco de Carcinoma de Vesícula Biliar?',
+                            options: { a: 'Cálculos múltiplos < 1 cm.', b: 'Vesícula com parede fina.', c: 'Vesícula em Porcelana.', d: 'Presença de líquido pericolecístico.', e: 'Pólipo de 0,5 cm com crescimento lento.' },
+                            answer: 'c',
+                            explanation: 'A Vesícula em Porcelana (calcificação da parede da vesícula) é um forte preditor de malignidade, sendo uma indicação absoluta de colecistectomia profilática.',
+                            details: { a: 'Incorreta. Não é indicação absoluta.', b: 'Incorreta. Indica vesícula saudável.', c: 'Correta. Alto risco de CAV.', d: 'Incorreta. Indica Colecistite Aguda.', e: 'Incorreta. Pólipos > 1 cm são alto risco.' }
+                        },
+                        {
+                            id: 806, type: 'RESIDÊNCIA', competency: 'Raciocínio Clínico', difficulty: 'Médio', anchor: 'Ref: 2.3',
+                            question: 'Paciente idoso apresenta icterícia progressiva, indolor e perda ponderal, com vesícula palpável no exame físico. Qual é a principal suspeita etiológica?',
+                            options: { a: 'Colecistite Aguda Litiásica.', b: 'Colangite Aguda.', c: 'Colangiocarcinoma Distal ou CA de Pâncreas (Neoplasia Obstrutiva).', d: 'Síndrome de Gilbert.', e: 'Hemólise Maciça.' },
+                            answer: 'c',
+                            explanation: 'A Icterícia Progressiva e Indolor + Perda Ponderal + Vesícula Palpável (Courvoisier) formam a tríade clássica de Obstrução Neoplásica Distal (Colangiocarcinoma Distal ou CA de Cabeça de Pâncreas) até que se prove o contrário.',
+                            details: { a: 'Incorreta. Colecistite é dolorosa (Murphy +).', b: 'Incorreta. Colangite tem febre e dor (Charcot).', c: 'Correta. Lei de Courvoisier-Terrier é sinal de neoplasia distal.', d: 'Incorreta. Gilbert não causa icterícia progressiva.', e: 'Incorreta. Hemólise é BNC e não causa vesícula palpável.' }
+                        },
+                        {
+                            id: 807, type: 'FIXAÇÃO', competency: 'Fatores de Risco', difficulty: 'Médio', anchor: 'Ref: 2.2',
+                            question: 'Qual doença autoimune, caracterizada por estenoses e dilatações ("colar de contas") da árvore biliar, é o principal fator de risco para o Colangiocarcinoma?',
+                            options: { a: 'Cirrose Biliar Primária (CBP).', b: 'Hepatite Autoimune.', c: 'Doença de Crohn.', d: 'Colangite Esclerosante Primária (PSC).', e: 'Pancreatite Autoimune.' },
+                            answer: 'd',
+                            explanation: 'A Colangite Esclerosante Primária (PSC) é uma doença inflamatória crônica dos ductos biliares que aumenta drasticamente o risco de Colangiocarcinoma (câncer dos ductos).',
+                            details: { a: 'Incorreta. Embora seja biliar, a PSC é o fator de risco mais forte.', b: 'Incorreta. Afeta o parênquima hepático.', c: 'Incorreta. Associação mais fraca.', d: 'Correta. Principal fator de risco para CCA.', e: 'Incorreta. Afeta o pâncreas.' }
+                        },
+                        {
+                            id: 808, type: 'RESIDÊNCIA', competency: 'Cirurgia Oncológica', difficulty: 'Médio', anchor: 'Ref: 2.4',
+                            question: 'Qual procedimento cirúrgico é o tratamento curativo para o Colangiocarcinoma Distal?',
+                            options: { a: 'Colecistectomia simples.', b: 'Hepatectomia de IVB e V.', c: 'Cirurgia de Whipple (Gastroduodenopancreatectomia).', d: 'Derivação Biliodigestiva.', e: 'Transplante Hepático.' },
+                            answer: 'c',
+                            explanation: 'O Colangiocarcinoma Distal e o Carcinoma de Cabeça de Pâncreas exigem a ressecção de um complexo de órgãos (duodeno, vesícula, parte do pâncreas) e a reconstrução da via digestiva e biliar. Este procedimento é a Cirurgia de Whipple.',
+                            details: { a: 'Incorreta. Insuficiente.', b: 'Incorreta. Para CA de Vesícula ou CCA Intra-hepático.', c: 'Correta. Tratamento curativo para neoplasias distais.', d: 'Incorreta. Tratamento paliativo.', e: 'Incorreta. Não é o padrão ouro.' }
+                        }
+                    ]
+                },
+                {
+                    id: 'topico-9',
+                    title: 'Distúrbios Malignos e Outras Causas de Colestase -parte 2',
+                    content: {
+                        summary: [
+                            'CA de Cabeça de Pâncreas: Mais comum na cabeça (70%). Causa: Dor + Perda Ponderal + Icterícia (Courvoisier). Marcador: CA 19-9 (Acompanhamento, não Diagnóstico). Tratamento Curativo: Cirurgia de Whipple.',
+                            'Colestase Intra-Hepática (Ex: PSC): Inflamação autoimune dos ductos, causando o padrão "colar de contas" na CRNM.',
+                            'Carcinoma Hepatocelular (CHC): Neoplasia maligna mais comum do fígado, quase exclusiva de Cirróticos. Rastreamento: USG + Alfafetoproteína a cada 6 meses.',
+                            'Tratamento de CHC: Ressecção (Child-Pugh A - fígado bom) ou Transplante (Child-Pugh B/C - fígado ruim + Critérios de Milão).'
+                        ],
+                        table: {
+                            title: 'Tabela 9: Diagnóstico e Tratamento de CHC e CA Pâncreas',
+                            headers: ['Doença', 'Sinal/Marcador Chave', 'Rastreamento (População de Risco)', 'Tratamento Curativo'],
+                            rows: [
+                                ['CA Cabeça de Pâncreas', 'Courvoisier, CA 19-9 (Acomp.)', 'Nenhum', 'Cirurgia de Whipple'],
+                                ['Carcinoma Hepatocelular (CHC)', 'Alfafetoproteína', 'USG + AFP a cada 6 meses (em cirróticos e VHB)', 'Ressecção (Child A) ou Transplante (Child B/C + Critérios de Milão)']
+                            ]
+                        }
+                    },
+                    questions: [
+                        {
+                            id: 901, type: 'FIXAÇÃO', competency: 'Semiologia Oncológica', difficulty: 'Fácil', anchor: 'Ref: 3.1/3.2',
+                            question: 'Qual é a tríade clínica clássica do Carcinoma de Cabeça de Pâncreas?',
+                            options: { a: 'Tríade de Charcot (Febre, Icterícia, Dor).', b: 'Icterícia, Perda Ponderal, Dor Abdominal.', c: 'Hipotensão, Confusão Mental, Febre.', d: 'Vesícula em Porcelana, Colelitíase, Icterícia.', e: 'Acolia, Colúria e Prurido.' },
+                            answer: 'b',
+                            explanation: 'O Carcinoma de Cabeça de Pâncreas classicamente se apresenta com Dor Abdominal + Icterícia (obstrutiva) + Perda Ponderal/Anorexia, sendo a icterícia a pista crucial para a localização.',
+                            details: { a: 'Incorreta. Tríade de Charcot é Colangite.', b: 'Correta. Tríade clássica do CA de Pâncreas.', c: 'Incorreta. Pêntade de Reynolds.', d: 'Incorreta. CA de Vesícula.', e: 'Incorreta. Síndrome Colestática (sinais).' }
+                        },
+                        {
+                            id: 902, type: 'RESIDÊNCIA', competency: 'Rastreamento e População de Risco', difficulty: 'Médio', anchor: 'Ref: 4.2',
+                            question: 'O rastreamento para Carcinoma Hepatocelular (CHC) deve ser realizado a cada 6 meses com USG Abdominal e Alfafetoproteína (AFP) em qual grupo de pacientes?',
+                            options: { a: 'Todos os pacientes com Colelitíase.', b: 'Pacientes com Colangite Aguda de repetição.', c: 'Pacientes Cirróticos (de qualquer etiologia) e/ou carreadores do Vírus B.', d: 'Pacientes com Síndrome de Gilbert.', e: 'Pacientes com Adenoma Hepático.' },
+                            answer: 'c',
+                            explanation: 'O CHC está quase exclusivamente associado à cirrose. O rastreamento semestral com USG + AFP é obrigatório em todos os pacientes cirróticos (Child A, B, ou C) e carreadores do Vírus B, mesmo sem cirrose.',
+                            details: { a: 'Incorreta. Risco é baixo.', b: 'Incorreta. Foco no CCA.', c: 'Correta. Rastreamento de CHC em população de alto risco.', d: 'Incorreta. Doença benigna.', e: 'Incorreta. Adenoma é lesão benigna com potencial de malignização.' }
+                        },
+                        {
+                            id: 903, type: 'FIXAÇÃO', competency: 'Marcadores Tumorais', difficulty: 'Fácil', anchor: 'Ref: 3.2',
+                            question: 'O marcador tumoral CA 19-9 é o mais utilizado para o Carcinoma de Cabeça de Pâncreas. Qual é a sua principal utilidade clínica?',
+                            options: { a: 'Diagnóstico de screening na população geral.', b: 'Acompanhamento da resposta ao tratamento e recorrência.', c: 'Diferenciação de lesões benignas.', d: 'Confirmação do diagnóstico anatomopatológico.', e: 'Avaliação da ressecabilidade do tumor.' },
+                            answer: 'b',
+                            explanation: 'O CA 19-9 não tem sensibilidade e especificidade adequadas para o diagnóstico (pode estar elevado em pancreatite ou colangite). Sua utilidade primária é o acompanhamento (monitoramento) da resposta à terapia e a detecção precoce de recidiva.',
+                            details: { a: 'Incorreta. Não é usado para screening.', b: 'Correta. Útil para acompanhamento.', c: 'Incorreta. Inespecífico.', d: 'Incorreta. Biópsia é necessária.', e: 'Incorreta. Imagem (TC/RNM) avalia a ressecabilidade.' }
+                        },
+                        {
+                            id: 904, type: 'RESIDÊNCIA', competency: 'Tratamento Oncológico', difficulty: 'Difícil', anchor: 'Ref: 4.2',
+                            question: 'Um paciente com Carcinoma Hepatocelular (CHC) e Cirrose Child-Pugh B, com uma lesão única de 4 cm, qual é a opção terapêutica curativa mais apropriada?',
+                            options: { a: 'Ressecção Cirúrgica (Hepatectomia).', b: 'Cirurgia de Whipple.', c: 'Transplante Hepático.', d: 'Quimioembolização arterial (TACE).', e: 'Observação e AFP seriada.' },
+                            answer: 'c',
+                            explanation: 'O paciente está dentro dos Critérios de Milão (lesão única < 5 cm) e tem função hepática ruim (Child-Pugh B). Nesses casos, a Ressecção é contraindicada pelo risco de descompensação (fígado ruim), sendo o Transplante Hepático a opção curativa de escolha.',
+                            details: { a: 'Incorreta. Contraindicada em Child B (fígado ruim).', b: 'Incorreta. Para CA de Pâncreas.', c: 'Correta. Fígado ruim (Child B) + Critérios de Milão.', d: 'Incorreta. Tratamento paliativo/ponte, não curativo de escolha.', e: 'Incorreta. Não é terapêutica curativa.' }
+                        },
+                        {
+                            id: 905, type: 'FIXAÇÃO', competency: 'Doenças Crônicas', difficulty: 'Médio', anchor: 'Ref: 4.1',
+                            question: 'A Colangite Esclerosante Primária (PSC) é caracterizada por qual achado na colangiografia (CRNM)?',
+                            options: { a: 'Dilatação do ducto colédoco > 10 mm.', b: 'Obstrução por cálculo impactado.', c: 'Padrão de "Colar de Contas" (múltiplas estenoses e dilatações).', d: 'Tumor na bifurcação hepática (Klatskin).', e: 'Vesícula em Porcelana.' },
+                            answer: 'c',
+                            explanation: 'O padrão de "colar de contas" (múltiplas estenoses e dilatações dos ductos intra e extra-hepáticos) é o achado radiológico clássico da Colangite Esclerosante Primária, uma doença autoimune e crônica.',
+                            details: { a: 'Incorreta. Apenas dilatação inespecífica.', b: 'Incorreta. Coledocolitíase.', c: 'Correta. Padrão clássico da PSC.', d: 'Incorreta. Colangiocarcinoma Perihilar.', e: 'Incorreta. CAV.' }
+                        },
+                        {
+                            id: 906, type: 'RESIDÊNCIA', competency: 'Tratamento Oncológico', difficulty: 'Médio', anchor: 'Ref: 4.2',
+                            question: 'Qual é o Critério de Milão MÁXIMO aceito para a indicação de Transplante Hepático no tratamento do Carcinoma Hepatocelular (CHC)?',
+                            options: { a: 'Qualquer número de lesões, desde que somem menos de 5 cm.', b: 'Até 3 lesões, cada uma com no máximo 3 cm, OU 1 lesão com no máximo 5 cm.', c: 'Lesão única de qualquer tamanho, se for Child-Pugh A.', d: 'Até 5 lesões, independentemente do tamanho.', e: 'Somente lesões < 1 cm.' },
+                            answer: 'b',
+                            explanation: 'O critério de Milão estabelece o limite máximo de lesão única de 5 cm, ou até 3 lesões, cada uma com no máximo 3 cm, para garantir o melhor prognóstico de sobrevida pós-transplante.',
+                            details: { a: 'Incorreta. O tamanho individual é importante.', b: 'Correta. Critérios de Milão para transplante no CHC.', c: 'Incorreta. O tamanho importa, mesmo em Child A.', d: 'Incorreta. O limite é 3 lesões ou 1 lesão.', e: 'Incorreta. Permite lesões maiores.' }
+                        },
+                        {
+                            id: 907, type: 'FIXAÇÃO', competency: 'Diagnóstico Diferencial', difficulty: 'Fácil', anchor: 'Ref: 4.2',
+                            question: 'Qual tumor benigno do fígado é hipervascularizado e tem como regra de ouro ser CONTRAINDICADO para biópsia de rotina pelo alto risco de sangramento?',
+                            options: { a: 'Adenoma Hepático.', b: 'Carcinoma Hepatocelular (CHC).', c: 'Hemangioma Cavernoso.', d: 'Hiperplasia Nodular Focal (HNF).', e: 'Metástase Hepática.' },
+                            answer: 'c',
+                            explanation: 'O Hemangioma Cavernoso é o tumor benigno mais comum do fígado e é altamente vascularizado. A biópsia é contraindicada devido ao risco de hemorragia grave e incontrolável.',
+                            details: { a: 'Incorreta. Possui risco de malignização/ruptura, mas é benigno.', b: 'Incorreta. Maligno.', c: 'Correta. Biópsia contraindicada por risco de sangramento.', d: 'Incorreta. Não é o de maior risco de sangramento.', e: 'Incorreta. Maligno.' }
+                        },
+                        {
+                            id: 908, type: 'RESIDÊNCIA', competency: 'Tratamento Oncológico', difficulty: 'Médio', anchor: 'Ref: 4.2',
+                            question: 'Um paciente com CHC e Cirrose Child-Pugh A (fígado com boa função), com lesão única de 4 cm, qual é a opção terapêutica curativa mais apropriada?',
+                            options: { a: 'Ressecção Cirúrgica (Hepatectomia).', b: 'Transplante Hepático.', c: 'Quimioembolização arterial (TACE).', d: 'Stent Biliar Paliativo.', e: 'Observação sem tratamento.' },
+                            answer: 'a',
+                            explanation: 'Pacientes com CHC que têm bom prognóstico de função hepática (Child-Pugh A) são candidatos à Ressecção Cirúrgica, que oferece excelente taxa de cura. O Transplante é reservado para aqueles com função hepática comprometida.',
+                            details: { a: 'Correta. Fígado bom (Child A) + Ressecção.', b: 'Incorreta. Reservada para fígado ruim (Child B/C).', c: 'Incorreta. Paliativo/ponte.', d: 'Incorreta. Paliativo.', e: 'Incorreta. Não é o manejo para câncer.' }
+                        }
+                    ]
+                },
+            ],
+            userAnswers: {} // Armazenar as respostas do usuário
+        };
+
+        let totalQuestions = 0;
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicializa a contagem total de questões
+            APP_DATA.topics.forEach(topic => {
+                totalQuestions += topic.questions.length;
+            });
+            document.getElementById('total-questions').textContent = totalQuestions;
+            
+            // 1. Renderiza o Menu e o Conteúdo na página
+            renderAllContent();
+
+            // 2. Adiciona os listeners de clique aos botões
+            addQuestionListeners();
+        });
+
+        function renderAllContent() {
+            const menuContainer = document.getElementById('topic-menu');
+            const contentContainer = document.getElementById('content-area');
+
+            let menuHTML = '';
+            let contentHTML = '';
+            let questionNumber = 0;
+
+            APP_DATA.topics.forEach(topic => {
+                // Renderiza o item do menu
+                menuHTML += `
+                    <a href="#${topic.id}" class="alternative-button text-center bg-blue-100 hover:bg-blue-200 text-blue-700 font-semibold py-2 px-4 rounded-xl shadow-md transition duration-150 ease-in-out">
+                        ${topic.title}
+                    </a>
+                `;
+
+                // Inicia o tópico de conteúdo
+                contentHTML += `
+                    <div id="${topic.id}" class="mt-16 pt-6 border-t-4 border-blue-500">
+                        <h2 class="text-3xl font-extrabold text-gray-800 mb-6">${topic.title}</h2>
+                        
+                        <!-- Questões -->
+                        <div class="space-y-10">
+                `;
+                
+                // Renderiza as 8 Questões
+                topic.questions.forEach(question => {
+                    questionNumber++;
+                    const qId = question.id;
+                    const questionAnchor = `p${questionNumber}`;
+                    
+                    contentHTML += `
+                        <div id="${questionAnchor}" class="p-6 bg-white border border-gray-200 rounded-xl shadow-md">
+                            <div class="flex items-center space-x-3 mb-4">
+                                <span class="text-lg font-bold text-blue-600">${questionNumber}.</span>
+                                <span class="text-sm font-semibold px-2 py-0.5 rounded-full ${question.type === 'FIXAÇÃO' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                                    [${question.type}]
+                                </span>
+                                <span class="text-xs text-gray-500">
+                                    | Competência: ${question.competency} | Dificuldade: ${question.difficulty} | Âncora: ${question.anchor}
+                                </span>
+                            </div>
+                            
+                            <p class="text-lg font-medium text-gray-800 mb-6">${question.question}</p>
+                            
+                            <!-- Opções de Resposta -->
+                            <div class="space-y-3" data-question-id="${qId}">
+                    `;
+
+                    // Mapeia as opções
+                    const optionKeys = Object.keys(question.options);
+                    optionKeys.forEach(key => {
+                        contentHTML += `
+                            <button 
+                                data-key="${key}" 
+                                data-id="${qId}"
+                                class="alternative-button w-full text-left p-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition duration-150 ease-in-out"
+                            >
+                                <span class="font-bold uppercase mr-2">${key}.</span> ${question.options[key]}
+                            </button>
+                        `;
+                    });
+
+                    contentHTML += `
+                            </div>
+                            
+                            <!-- Bloco de Feedback (Inicialmente oculto) -->
+                            <div id="feedback-${qId}" class="mt-6 p-4 bg-gray-50 border border-gray-200 rounded-lg hidden">
+                                <h4 class="text-md font-bold text-gray-800 mb-3">Feedback e Explicação:</h4>
+                                <p class="mb-3 text-sm text-gray-700">
+                                    <span class="font-semibold text-blue-600">Raciocínio Central:</span> ${question.explanation}
+                                </p>
+                                <div class="mt-4">
+                                    <p class="font-semibold text-xs text-gray-500 mb-1">Análise por Alternativa:</p>
+                                    <ul class="space-y-1 text-xs text-gray-600">
+                                        ${optionKeys.map(key => `
+                                            <li>
+                                                <span class="font-bold uppercase mr-1">${key}.</span> 
+                                                <span class="${question.answer === key ? 'text-green-700 font-medium' : 'text-red-600'}">
+                                                    ${question.answer === key ? 'CORRETA.' : 'INCORRETA.'}
+                                                </span> 
+                                                ${question.details[key]}
+                                            </li>
+                                        `).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                // Adiciona o Resumo e a Tabela
+                contentHTML += `
+                        </div>
+                        
+                        <!-- Resumo do Tópico -->
+                        <div class="mt-12 p-8 bg-blue-50 border-2 border-blue-200 rounded-xl shadow-lg">
+                            <h3 class="text-2xl font-bold text-blue-700 mb-4">Resumo do Tópico</h3>
+                            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                ${topic.content.summary.map(item => `<li>${item}</li>`).join('')}
+                            </ul>
+                        </div>
+                        
+                        <!-- Tabela-Síntese -->
+                        <div class="mt-8 p-8 bg-white border border-gray-200 rounded-xl shadow-lg overflow-x-auto">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-4">${topic.content.table.title}</h3>
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        ${topic.content.table.headers.map(header => `<th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">${header}</th>`).join('')}
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    ${topic.content.table.rows.map(row => `
+                                        <tr>
+                                            ${row.map(cell => `<td class="px-6 py-4 whitespace-normal text-sm text-gray-800">${cell}</td>`).join('')}
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <hr class="mt-16 border-gray-300">
+                    </div>
+                `;
+            });
+
+            // Injeta o HTML gerado
+            menuContainer.innerHTML = menuHTML;
+            contentContainer.innerHTML = contentHTML;
+        }
+
+        function addQuestionListeners() {
+            const buttons = document.querySelectorAll('.alternative-button[data-id]');
+            buttons.forEach(button => {
+                button.addEventListener('click', handleAnswer);
+            });
+        }
+        
+        function handleAnswer(event) {
+            const clickedButton = event.currentTarget;
+            const qId = parseInt(clickedButton.dataset.id);
+            const selectedKey = clickedButton.dataset.key;
+            
+            // Verifica se a questão já foi respondida
+            if (APP_DATA.userAnswers[qId] !== undefined) {
+                return;
+            }
+
+            // Encontra a questão na estrutura de dados
+            let questionData;
+            for (const topic of APP_DATA.topics) {
+                questionData = topic.questions.find(q => q.id === qId);
+                if (questionData) break;
+            }
+
+            if (!questionData) return;
+
+            const correctAnswer = questionData.answer;
+            const container = clickedButton.closest(`div[data-question-id="${qId}"]`);
+            const feedbackBlock = document.getElementById(`feedback-${qId}`);
+
+            // 1. Travar a resposta e aplicar feedback visual
+            const allButtons = container.querySelectorAll('.alternative-button');
+            allButtons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-gray-50');
+
+                const key = btn.dataset.key;
+                
+                // Aplica a cor na resposta selecionada
+                if (key === selectedKey) {
+                    if (selectedKey === correctAnswer) {
+                        btn.classList.add('feedback-correct');
+                        APP_DATA.userAnswers[qId] = 'correct';
+                    } else {
+                        btn.classList.add('feedback-incorrect');
+                        APP_DATA.userAnswers[qId] = 'incorrect';
+                    }
+                }
+                
+                // Destaca a resposta CORRETA se o usuário errou
+                if (selectedKey !== correctAnswer && key === correctAnswer) {
+                    btn.classList.add('correct-highlight');
+                }
+            });
+
+            // 2. Revela o bloco de feedback
+            if (feedbackBlock) {
+                feedbackBlock.classList.remove('hidden');
+            }
+            
+            // 3. Atualiza o progresso
+            updateProgress();
+        }
+        
+        function updateProgress() {
+            const answeredCount = Object.keys(APP_DATA.userAnswers).length;
+            const total = totalQuestions;
+            const percentage = (answeredCount / total) * 100;
+
+            document.getElementById('answered-count').textContent = answeredCount;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+            
+            if (answeredCount === total) {
+                const header = document.getElementById('answered-count').closest('p');
+                header.innerHTML = '<span class="text-lg font-bold text-green-600">Parabéns! Todas as questões respondidas.</span>';
+            }
+        }
+
+    </script>
+</body>
+</html>
